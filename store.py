@@ -170,7 +170,7 @@ def shows_for_day(conn, day: date, city: str = C.DEFAULT_CITY, include_cancelled
 def parse_show_id(show_id: str) -> tuple[str, date] | None:
     """«ala-20261127-2-1710» → ('ala', дата)."""
     parts = show_id.split("-")
-    if len(parts) != 4 or parts[0] not in C.CITY_IDS:
+    if len(parts) != 4 or parts[0] not in C.LOCATION_IDS:
         return None
     try:
         return parts[0], datetime.strptime(parts[1], "%Y%m%d").date()

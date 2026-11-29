@@ -1035,3 +1035,9 @@ body.kids .logo-mark { background: linear-gradient(135deg, #ffcf5c, #ff7ab6); }
 .sres-item b { display: block; }
 .sres-item small { color: var(--muted); }
 .sres-ico { font-size: 24px; width: 32px; text-align: center; flex: none; }
+
+.st-map .sec.off { cursor: not-allowed; }
+.st-map .sec.off path { opacity: .6; }
+.fan-qty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 0; font-size: 15px; }
+.fan-qty b { font-size: 26px; min-width: 32px; text-align: center; }
+.fan-qty .icon-btn { font-size: 20px; font-weight: 700; }

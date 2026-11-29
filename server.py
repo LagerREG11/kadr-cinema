@@ -317,7 +317,7 @@ def schedule():
     if day not in _day_range():
         return err("bad_date")
     city = request.args.get("city", C.DEFAULT_CITY)
-    if city not in C.CITY_IDS:
+    if city not in C.LOCATION_IDS:
         return err("bad_city")
     shows = [_with_state(s) for s in store.shows_for_day(db(), day, city)]
     occ = extras.occupancy(db(), [s["id"] for s in shows])

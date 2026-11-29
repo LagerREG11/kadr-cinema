@@ -22,6 +22,10 @@
     return { x: dx * lo, z: dz * lo };
   }
   function seatPos(sec, row, seat) {
+    if (sec.kind === 'fan') { // танцпол на поле перед сценой
+      const k = seat - 1, c = k % 60, ri = Math.floor(k / 60) % 60, side = c % 2 ? 1 : -1;
+      return { x: 22 - ri * 1.0, y: 0.5, z: side * Math.ceil(c / 2) * 0.9 };
+    }
     const g = sec.tier ? UP : LOW;
     const span = sec.a1 - sec.a0, pad = span * 0.04;
     const a = sec.a0 + pad + ((seat - 0.5) / sec.seats) * (span - 2 * pad);
@@ -32,6 +36,7 @@
   const facing = (p) => ({ x: clamp(p.x, -L, L), z: 0 });
   function info(sec, row, seat) {
     const p = seatPos(sec, row, seat);
+    if (sec.kind === 'fan') return { dist: Math.hypot(p.x - 40, p.z), height: 1.7, toEdge: Math.hypot(p.x - 40, p.z), angle: 0 };
     const f = facing(p), toEdge = Math.max(1, Math.hypot(p.x - f.x, p.z) - TRACK_OUT);
     return { dist: Math.hypot(p.x, p.z), height: p.y, toEdge, angle: Math.round(Math.atan2(p.y, toEdge) / RAD) };
   }
@@ -77,7 +82,7 @@
     return n % 2 ? COLORS.green : COLORS.yellow;
   }
 
-  function build(sectors, takenBySector, match) {
+  function build(sectors, takenBySector, match, concert) {
     const scene = new THREE.Scene();
     const { el } = window.Stadium3D.addSky(scene, match, { lat: 43.24, lon: 76.92 }); // Алматы
     const flood = THREE.MathUtils.lerp(0.25, 0.9, clamp(1 - el / 6, 0, 1));
@@ -98,8 +103,14 @@
     const laneMat = new THREE.MeshBasicMaterial({ color: 0xf2f4f8, side: THREE.DoubleSide });
     for (let k = 0; k <= 8; k++) { const r = TRACK_IN + k * 1.22; scene.add(ringMesh(r, r + 0.06, laneMat, 0.03)); }
     scene.add(ringMesh(TRACK_OUT, LOW.r0 - 0.4, new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.9, side: THREE.DoubleSide }), 0.02));
+    // концерт: поле закрыто настилом, сцена у северных ворот (+x)
+    if (concert) {
+      const cover = new THREE.Mesh(new THREE.PlaneGeometry(98, 64), new THREE.MeshStandardMaterial({ color: 0xbfc4ca, roughness: 0.95 }));
+      cover.rotation.x = -Math.PI / 2; cover.position.set(-2, 0.03, 0); scene.add(cover);
+      window.Arena3D.makeStage(scene, 44, 12, 32, 2.2);
+    }
     const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    [-1, 1].forEach((s) => {
+    if (!concert) [-1, 1].forEach((s) => {
       [-3.66, 3.66].forEach((z) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.44, 8), white); p.position.set(s * 52.5, 1.22, z); scene.add(p); });
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.32, 8), white);
       bar.rotation.x = Math.PI / 2; bar.position.set(s * 52.5, 2.44, 0); scene.add(bar);
@@ -191,7 +202,7 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 2000);
-    const built = build(opts.sectors, opts.taken || {}, opts.match);
+    const built = build(opts.sectors, opts.taken || {}, opts.match, opts.concert);
     ctx = { renderer, camera, ...built, raf: 0 };
     window.addEventListener('resize', resize);
     resize();
@@ -204,12 +215,13 @@
     const endDrag = () => { look.drag = null; };
     canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 
-    const p = seatPos(opts.sector, opts.row, opts.seat), f = facing(p);
+    const fan = opts.sector.kind === 'fan';
+    const p = seatPos(opts.sector, opts.row, opts.seat), f = fan ? { x: 80, z: p.z * 0.2 } : facing(p);
     const mark = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0x5fd38d, emissive: 0x1d6b3e, emissiveIntensity: 0.7 }));
     mark.position.set(p.x, p.y + 0.23, p.z); ctx.scene.add(mark);
     const inward = new THREE.Vector3(f.x - p.x, 0, f.z - p.z).normalize();
     const eye = new THREE.Vector3(p.x, p.y + 1.15, p.z).addScaledVector(inward, 0.2);
-    const lookEnd = new THREE.Vector3(p.x * 0.3, 0, p.z * 0.15);
+    const lookEnd = fan ? new THREE.Vector3(44, 6, 0) : opts.concert ? new THREE.Vector3(38, 3, 0) : new THREE.Vector3(p.x * 0.3, 0, p.z * 0.15);
     const start = new THREE.Vector3(170, 190, 210), center = new THREE.Vector3();
     const mid = new THREE.Vector3(p.x * 1.5 - inward.x * 30, 60, p.z * 1.5 - inward.z * 30);
     look.yaw = look.tYaw = look.pitch = look.tPitch = 0;

@@ -11,7 +11,7 @@
       from: '{p} бастап', choose_sector: 'Секторды таңдаңыз', sector: 'Сектор', row: 'Қатар', seat: 'Орын', free: 'бос',
       v3d: '3D көрініс', buy: 'Сатып алу · {p}', pick_seats: 'Орын таңдаңыз (6-ға дейін)', approx: 'Схема шамамен: ресми секторлар жарияланбаған.',
       pay_title: 'Төлем', done: 'Билет дайын!', to_pitch: 'алаң ортасына дейін', height: 'биіктігі', angle: 'көру бұрышы', back: 'Артқа',
-      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', search: 'Іздеу', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Фильмнің, команданың, спектакльдің немесе ТРЦ атауын жазыңыз.', search_none: 'Ештеңе табылмады', loading: 'Жүктелуде…', step_sector: 'Сектор', step_seat: 'Орын', field: 'АЛАҢ', pick_hint: 'Орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.', taken_w: 'Бос емес', chosen_w: 'Таңдалды', none_w: 'Орын таңдалмады', compare: 'Орындарды салыстыру:', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
+      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', fan: 'Танцпол (тұрып)', fan_short: 'Танцпол', fan_qty: 'Билет саны:', fan_left: '{n} билет қалды', closed: 'Сахна артында — жабық', stage: 'САХНА', F: 'Танцпол', search: 'Іздеу', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Фильмнің, команданың, спектакльдің немесе ТРЦ атауын жазыңыз.', search_none: 'Ештеңе табылмады', loading: 'Жүктелуде…', step_sector: 'Сектор', step_seat: 'Орын', field: 'АЛАҢ', pick_hint: 'Орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.', taken_w: 'Бос емес', chosen_w: 'Таңдалды', none_w: 'Орын таңдалмады', compare: 'Орындарды салыстыру:', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
       W: 'Батыс трибуна', E: 'Шығыс трибуна', N: 'Солтүстік трибуна', S: 'Оңтүстік трибуна',
     },
     ru: {
@@ -22,7 +22,7 @@
       from: 'от {p}', choose_sector: 'Выберите сектор', sector: 'Сектор', row: 'Ряд', seat: 'Место', free: 'свободно',
       v3d: 'Вид в 3D', buy: 'Купить · {p}', pick_seats: 'Выберите места (до 6)', approx: 'Схема приблизительная: официальные секторы не опубликованы.',
       pay_title: 'Оплата', done: 'Билет готов!', to_pitch: 'до центра поля', height: 'высота', angle: 'угол обзора', back: 'Назад',
-      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', search: 'Поиск', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Введите название фильма, команды, спектакля или ТРЦ.', search_none: 'Ничего не найдено', loading: 'Загрузка…', step_sector: 'Сектор', step_seat: 'Место', field: 'ПОЛЕ', pick_hint: 'Нажмите на место (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.', taken_w: 'Занято', chosen_w: 'Выбрано', none_w: 'Места не выбраны', compare: 'Сравнить места:', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
+      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', fan: 'Танцпол (стоя)', fan_short: 'Танцпол', fan_qty: 'Количество билетов:', fan_left: 'осталось {n} билетов', closed: 'За сценой — закрыто', stage: 'СЦЕНА', F: 'Танцпол', search: 'Поиск', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Введите название фильма, команды, спектакля или ТРЦ.', search_none: 'Ничего не найдено', loading: 'Загрузка…', step_sector: 'Сектор', step_seat: 'Место', field: 'ПОЛЕ', pick_hint: 'Нажмите на место (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.', taken_w: 'Занято', chosen_w: 'Выбрано', none_w: 'Места не выбраны', compare: 'Сравнить места:', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
       W: 'Западная трибуна', E: 'Восточная трибуна', N: 'Северная трибуна', S: 'Южная трибуна',
     },
   };
@@ -34,7 +34,9 @@
     const key = q || `city=${curCity()}`;
     return (cache[key] = cache[key] || await K().api(`/stadium?${key}`));
   };
-  const STADIUM_BY_PREFIX = { m: 'kaisar', c: 'central', h: 'arena' };
+  const STADIUM_BY_PREFIX = { m: 'kaisar', c: 'central', h: 'arena', x: 'arena', y: 'central' };
+  const evTitle = (m) => (m.type === 'concert' ? K().L(m.title) : `${m.home} — ${m.away}`);
+  window.evTitle = evTitle;
   // фото стадиона для карточки и шапки
   const STADIUM_IMG = { kaisar: '/img/venue-stadium.jpg', central: '/img/venue-central.jpg', arena: '/img/venue-arena.jpg' };
   const module3d = (d) => ({ oval: window.Oval3D, arena: window.Arena3D }[d.stadium.shape] || window.Stadium3D);
@@ -42,19 +44,21 @@
   // ТРЦ с кинотеатром по городам; фото — собственное пользователя или свободные с Wikimedia Commons
   const MALLS = {
     kzo: [
-      { id: 'aray', name: 'Aray City Mall', img: '/img/mall-aray.jpg', pos: 'center 40%',
+      { id: 'aray', loc: 'kzo', name: 'Aray City Mall', img: '/img/mall-aray.jpg', pos: 'center 40%',
         addr: { kk: 'Қызылорда, Назарбаев даңғылы, 13А', ru: 'Кызылорда, пр. Назарбаева, 13А' } },
     ],
     ala: [
-      { id: 'mega-ala', name: 'MEGA Alma-Ata', img: '/img/mall-mega.jpg', pos: 'center 55%', credit: 'Фото: Anton Yefimov, CC BY 3.0',
+      { id: 'mega-ala', loc: 'ala', name: 'MEGA Alma-Ata', img: '/img/mall-mega.jpg', pos: 'center 55%', credit: 'Фото: Anton Yefimov, CC BY 3.0',
         addr: { kk: 'Алматы, Розыбакиев көшесі, 247А', ru: 'Алматы, ул. Розыбакиева, 247А' } },
-      { id: 'esentai', name: 'Esentai Mall', img: '/img/mall-esentai.jpg', pos: 'left center', credit: 'Фото: Xcite, CC0',
+      { id: 'esentai', loc: 'alaesn', name: 'Esentai Mall', img: '/img/mall-esentai.jpg', pos: 'left center', credit: 'Фото: Xcite, CC0',
         addr: { kk: 'Алматы, әл-Фараби даңғылы, 77/8', ru: 'Алматы, пр. аль-Фараби, 77/8' } },
-      { id: 'moskva', name: 'Moskva Metropolitan', img: '/img/mall-moskva.jpg', pos: 'center 30%', credit: 'Фото: Wetowp5029, CC BY 4.0',
+      { id: 'moskva', loc: 'alamsk', name: 'Moskva Metropolitan', img: '/img/mall-moskva.jpg', pos: 'center 30%', credit: 'Фото: Wetowp5029, CC BY 4.0',
         addr: { kk: 'Алматы, 8-шағынаудан, 37/1', ru: 'Алматы, 8-й микрорайон, 37/1' } },
     ],
   };
   window.MALLS = MALLS;
+  // ключ расписания ТРЦ → ТРЦ (для названий сеансов в билетах и админке)
+  window.MALL_BY_LOC = Object.fromEntries(Object.entries(MALLS).flatMap(([city, list]) => list.map((m) => [m.loc, { ...m, city }])));
   // выбранный ТРЦ текущего города (по умолчанию — первый)
   window.currentMall = () => {
     const S = K().S, city = S.city || (S.cat && S.cat.default_city) || 'kzo';
@@ -106,12 +110,12 @@
       <section class="st-hero st-hero-photo" style="--img:url('${STADIUM_IMG[d.stadium.id]}')"><div><h1>🏟️ ${esc(L(d.stadium.name))}</h1><p>${esc(L(d.stadium.city))}</p><p class="small">${esc(L(d.stadium.facts))}</p></div></section>
       <h3>${s('matches')}</h3><p class="small muted">${s('demo')}</p>
       <div class="st-matches">${d.matches.map((m) => `<a class="st-match" href="#/stadium/${m.id}">
-        <small>${fmtDay(m.date)} · ${m.time}</small><b>${esc(m.home)} — ${esc(m.away)}</b><span class="muted small">${esc(L(m.tournament))}</span>
+        <small>${fmtDay(m.date)} · ${m.time}</small><b>${m.type === 'concert' ? '🎤 ' : ''}${esc(evTitle(m))}</b><span class="muted small">${esc(L(m.tournament))}</span>
         <span class="st-from">${s('from', { p: money(minP) })}</span></a>`).join('')}</div>`;
   };
 
   // ---------- Стадион: секторы, места, 3D, покупка ----------
-  const SECT_COL = { vip: '#3b5bdb', center: '#5fd38d', side: '#4fb37a', east: '#38a169', end: '#2f855a', away: '#8a94a6', lodge: '#d9741c', west: '#c9a227', premium: '#d23a46', lower: '#2f7fd8', upper: '#2f9e5b' };
+  const SECT_COL = { fan: '#b14fd8', vip: '#3b5bdb', center: '#5fd38d', side: '#4fb37a', east: '#38a169', end: '#2f855a', away: '#8a94a6', lodge: '#d9741c', west: '#c9a227', premium: '#d23a46', lower: '#2f7fd8', upper: '#2f9e5b' };
   function sectorMap(d, sold, sel) {
     // вид сверху: поле в центре, секторы по периметру
     const W = 360, H = 260, cx = W / 2, cy = H / 2, pw = 150, ph = 98;
@@ -150,6 +154,7 @@
       for (let i = N; i >= 0; i--) pts.push(pt(sec.a0 + ((sec.a1 - sec.a0) * i) / N - 0.4 * (i === 0 ? -1 : 1), r1));
       const mid = pt((sec.a0 + sec.a1) / 2, (r0 + r1) / 2);
       const free = sec.rows * sec.seats - (sold[sec.id] || 0);
+      if (d.closed && d.closed.has(sec.id)) return `<g class="sec off"><path d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join('L')}Z" fill="#3a3a40"/><title>${sec.id} · ${s('closed')}</title></g>`;
       return `<g class="sec${sel === sec.id ? ' on' : ''}" data-sec="${sec.id}" role="button" tabindex="0" aria-label="${s('sector')} ${sec.id}">
         <path d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join('L')}Z" fill="${SECT_COL[sec.kind]}"/>
         <text x="${mid[0].toFixed(1)}" y="${(mid[1] + 3.5).toFixed(1)}" text-anchor="middle">${sec.id}</text><title>${sec.id} · ${free} ${s('free')}</title></g>`;
@@ -157,9 +162,11 @@
     const track = (R) => { const a = []; for (let i = 0; i <= 72; i++) a.push(pt(i * 5, R)); return `M${a.map((p) => p.map((v) => v.toFixed(1)).join(',')).join('L')}Z`; };
     return `<svg class="st-map st-oval" viewBox="0 0 ${W} ${H}">
       <path d="${track(58)}" fill="#2a5fc4"/><path d="${track(46)}" fill="#2f8a3c"/>
-      <rect x="${cx - 55}" y="${cy - 36}" width="110" height="72" fill="none" stroke="#e8f5e9" stroke-width="1.2"/>
+      ${d.concert ? `<g class="sec${sel === 'FAN' ? ' on' : ''}" data-sec="FAN" role="button" tabindex="0" aria-label="${s('fan')}"><rect x="${cx - 70}" y="${cy - 38}" width="118" height="76" rx="6" fill="${SECT_COL.fan}"/><text x="${cx - 11}" y="${cy + 4}" text-anchor="middle">${s('fan_short')}</text></g>
+        <rect x="${cx + 52}" y="${cy - 34}" width="22" height="68" rx="3" fill="#121318" stroke="#ff3d9a"/><text class="st-stand" x="${cx + 63}" y="${cy + 3}" text-anchor="middle" transform="rotate(90 ${cx + 63} ${cy})">${s('stage')}</text>` : ''}
+      ${d.concert ? '' : `<rect x="${cx - 55}" y="${cy - 36}" width="110" height="72" fill="none" stroke="#e8f5e9" stroke-width="1.2"/>
       <line x1="${cx}" y1="${cy - 36}" x2="${cx}" y2="${cy + 36}" stroke="#e8f5e9" stroke-width="1.2"/>
-      <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#e8f5e9" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#e8f5e9" stroke-width="1.2"/>`}
       <text class="st-stand" x="${cx}" y="12" text-anchor="middle">${s('W')}</text><text class="st-stand" x="${cx}" y="${H - 4}" text-anchor="middle">${s('E')}</text>
       ${out.join('')}</svg>`;
   }
@@ -182,6 +189,7 @@
       for (let i = N; i >= 0; i--) pts.push(pt(sec.a0 + g + ((sec.a1 - sec.a0 - 2 * g) * i) / N, r1));
       const mid = pt((sec.a0 + sec.a1) / 2, (r0 + r1) / 2);
       const free = sec.rows * sec.seats - (sold[sec.id] || 0);
+      if (d.closed && d.closed.has(sec.id)) return `<g class="sec off"><path d="${path(pts)}" fill="#3a3a40"/><title>${sec.id} · ${s('closed')}</title></g>`;
       return `<g class="sec${sel === sec.id ? ' on' : ''}" data-sec="${sec.id}" role="button" tabindex="0" aria-label="${s('sector')} ${sec.id}">
         <path d="${path(pts)}" fill="${SECT_COL[sec.kind]}"/><text x="${mid[0].toFixed(1)}" y="${(mid[1] + 3).toFixed(1)}" text-anchor="middle">${sec.id}</text><title>${sec.id} · ${free} ${s('free')}</title></g>`;
     });
@@ -189,9 +197,11 @@
     const ice = (() => { const a = []; const kx = 30 * k, kz = 15 * k, kr = 8.5 * k; for (let i = 0; i <= 90; i++) { const ang = i * 4 * Math.PI / 180, dx = Math.cos(ang), dz = Math.sin(ang); let lo = 0, hi = kx + kz; for (let j = 0; j < 22; j++) { const t = (lo + hi) / 2, ex = Math.max(Math.abs(dx * t) - (kx - kr), 0), ez = Math.max(Math.abs(dz * t) - (kz - kr), 0); if (ex * ex + ez * ez <= kr * kr) lo = t; else hi = t; } a.push([cx + dx * lo, cy + dz * lo]); } return path(a); })();
     return `<svg class="st-map st-oval" viewBox="0 0 ${W} ${H}">
       <path d="${rink(-1)}" fill="#22252c"/><path d="${ice}" fill="#eef4f8"/>
-      <line x1="${cx}" y1="${cy - 36}" x2="${cx}" y2="${cy + 36}" stroke="#c8202c" stroke-width="1.6"/>
+      ${d.concert ? `<g class="sec${sel === 'FAN' ? ' on' : ''}" data-sec="FAN" role="button" tabindex="0" aria-label="${s('fan')}"><path d="${ice}" fill="${SECT_COL.fan}"/><text x="${cx - 14}" y="${cy + 4}" text-anchor="middle">${s('fan_short')}</text></g>
+        <rect x="${cx + 44}" y="${cy - 30}" width="24" height="60" rx="3" fill="#121318" stroke="#ff3d9a"/><text class="st-stand" x="${cx + 56}" y="${cy + 3}" text-anchor="middle" transform="rotate(90 ${cx + 56} ${cy})">${s('stage')}</text>` : ''}
+      ${d.concert ? '' : `<line x1="${cx}" y1="${cy - 36}" x2="${cx}" y2="${cy + 36}" stroke="#c8202c" stroke-width="1.6"/>
       <line x1="${cx - 21}" y1="${cy - 36}" x2="${cx - 21}" y2="${cy + 36}" stroke="#1f56b5" stroke-width="1.4"/><line x1="${cx + 21}" y1="${cy - 36}" x2="${cx + 21}" y2="${cy + 36}" stroke="#1f56b5" stroke-width="1.4"/>
-      <circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#1f56b5" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#1f56b5" stroke-width="1.2"/>`}
       <text class="st-stand" x="${cx}" y="12" text-anchor="middle">▼ ${s('main_entrance')}</text>
       ${out.join('')}</svg>`;
   }
@@ -202,6 +212,10 @@
     const d = await load(`id=${STADIUM_BY_PREFIX[mid[0]] || 'kaisar'}`);
     const M3 = module3d(d);
     let info = await api(`/stadium/matches/${mid}`);
+    const lay = info.layout || { concert: false, closed: [], extra: [] };
+    const closed = new Set(lay.closed);
+    const allSecs = d.sectors.concat(lay.extra);
+    const dd = { ...d, sectors: d.sectors, closed, concert: lay.concert };
     let secId = null, taken = new Set(), picked = [], step = 1;
     let zoom = (() => { try { return Number(localStorage.getItem('stZoom')) || 0; } catch (e) { return 0; } })();
     const label = (id) => `${s('row')} ${id.split('-')[0]} · ${s('seat')} ${id.split('-')[1]}`;
@@ -220,25 +234,26 @@
         <div class="th-stage st-field">${d.stadium.shape === 'arena' ? s('stage_ice') : s('field')}</div></div></div>`;
     };
     const draw = async () => {
-      const sec = secId && d.sectors.find((x) => x.id === secId);
+      const sec = secId && allSecs.find((x) => x.id === secId);
       const total = sec ? sec.price * picked.length : 0;
       page.innerHTML = `
         <a class="back" href="${d.stadium.id === 'arena' ? '#/arena' : '#/stadium'}">‹ ${s('back')}</a>
-        <h1>${esc(info.match.home)} — ${esc(info.match.away)}</h1>
+        <h1>${esc(evTitle(info.match))}</h1>
         <p class="muted">${fmtDay(info.match.date)} · ${info.match.time} · ${esc(L(d.stadium.name))}</p>
         <ol class="th-steps"><li class="${!sec ? 'on' : 'ok'}"><span>1</span>${s('step_sector')}</li><li class="${sec && step < 3 ? 'on' : step >= 3 ? 'ok' : ''}"><span>2</span>${s('step_seat')}</li><li class="${step === 3 ? 'on' : ''}"><span>3</span>${s('pay_title')}</li></ol>
         <h3>${s('choose_sector')}</h3>
-        ${d.stadium.shape === 'oval' ? ovalMap(d, info.sold, secId) : d.stadium.shape === 'arena' ? arenaMap(d, info.sold, secId) : sectorMap(d, info.sold, secId)}
-        <div class="st-legend">${[...new Set(d.sectors.map((x) => x.kind))].map((k) => `<span><i style="background:${SECT_COL[k]}"></i>${s(k)} · ${money(d.sectors.find((x) => x.kind === k).price)}</span>`).join('')}</div>
+        ${d.stadium.shape === 'oval' ? ovalMap(dd, info.sold, secId) : d.stadium.shape === 'arena' ? arenaMap(dd, info.sold, secId) : sectorMap(d, info.sold, secId)}
+        <div class="st-legend">${[...new Set(allSecs.filter((x) => !closed.has(x.id)).map((x) => x.kind))].map((k) => `<span><i style="background:${SECT_COL[k]}"></i>${s(k)} · ${money(allSecs.find((x) => x.kind === k).price)}</span>`).join('')}${lay.concert ? `<span><i style="background:#3a3a40"></i>${s('closed')}</span>` : ''}</div>
         <p class="small muted">${({ oval: s('oval_note'), arena: s('arena_note') })[d.stadium.shape] || s('approx')}</p>
         ${sec ? `<section class="card th-map st-seats"><h3>${s('sector')} ${sec.id} · ${s(sec.stand)} · ${money(sec.price)}</h3>
           <p class="small muted">${s('pick_hint')}</p>
           <div class="th-zoom"><button class="icon-btn" data-z="-1" aria-label="−">−</button><button class="icon-btn" data-z="1" aria-label="+">+</button></div>
-          ${seatGrid(sec)}
+          ${sec.kind === 'fan' ? `<div class="fan-qty"><span>${s('fan_qty')}</span><button class="icon-btn" data-q="-1" aria-label="−">−</button><b>${picked.length || 0}</b><button class="icon-btn" data-q="1" aria-label="+">+</button>
+            <small class="muted">${s('fan_left', { n: sec.seats - taken.size })}</small></div>` : seatGrid(sec)}
           <div class="st-legend"><span><i style="background:${SECT_COL[sec.kind]}"></i>${s('free')}</span><span><i class="lg-tk"></i>${s('taken_w')}</span><span><i class="lg-on"></i>${s('chosen_w')}</span></div>
         </section>
         <div class="th-bar">
-          <div class="th-chips">${picked.length ? picked.map((id) => `<button class="chip" data-chip="${id}">${sec.id} · ${label(id)} · 3D</button>`).join('') : `<span class="muted small">${s('none_w')}</span>`}</div>
+          <div class="th-chips">${picked.length ? picked.map((id) => `<button class="chip" data-chip="${id}">${sec.kind === 'fan' ? `${s('fan_short')} · №${id.split('-')[1]}` : `${sec.id} · ${label(id)}`} · 3D</button>`).join('') : `<span class="muted small">${s('none_w')}</span>`}</div>
           <div class="th-actions"><button class="btn btn-ghost-b btn-sm" id="st3d" ${picked.length ? '' : 'disabled'}>${s('v3d')}</button>
           <button class="btn btn-green btn-sm" id="stBuy" ${picked.length ? '' : 'disabled'}>${s('buy', { p: money(total) })}</button></div>
         </div>` : ''}
@@ -256,6 +271,13 @@
         step = 2; redraw();
       }));
       page.querySelectorAll('[data-chip]').forEach((b) => b.addEventListener('click', () => open3D(sec, b.dataset.chip)));
+      page.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+        // стоячие билеты: берём первые свободные номера
+        const want = Math.max(0, Math.min(6, picked.length + Number(b.dataset.q)));
+        const out = [];
+        for (let k = 1; k <= sec.seats && out.length < want; k++) if (!taken.has(`1-${k}`)) out.push(`1-${k}`);
+        picked = out; redraw();
+      }));
       page.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => {
         zoom = Math.min(1.8, Math.max(0.6, (zoom || 1) + Number(b.dataset.z) * 0.15));
         try { localStorage.setItem('stZoom', String(zoom)); } catch (e) { /* ignore */ }
@@ -284,9 +306,9 @@
       view.className = 'view';
       view.innerHTML = `<canvas></canvas><button class="view-close icon-btn" aria-label="${s('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="sheet"><button class="handle-btn" aria-expanded="true" aria-label="${K().t('sheet_hide')}"><span class="handle"></span></button>
-        <div class="sheet-mini"><div class="mini-txt"><b>${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}</b><span>${inf.dist.toFixed(0)} м · ${money(sec.price)}</span></div>
+        <div class="sheet-mini"><div class="mini-txt"><b>${sec.kind === 'fan' ? `${s('fan_short')} · №${k}` : `${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}`}</b><span>${inf.dist.toFixed(0)} м · ${money(sec.price)}</span></div>
           <button class="icon-btn mini-open" aria-label="${K().t('sheet_show')}"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
-        <div class="sheet-body"><div class="sheet-head"><div><span class="kicker">${s(sec.stand)}</span><h2>${s('sector')} ${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}</h2><span class="sub">${s(sec.kind)} · ${money(sec.price)}</span></div></div>
+        <div class="sheet-body"><div class="sheet-head"><div><span class="kicker">${s(sec.stand)}</span><h2>${sec.kind === 'fan' ? `${s('fan_short')} · №${k}` : `${s('sector')} ${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}`}</h2><span class="sub">${s(sec.kind)} · ${money(sec.price)}</span></div></div>
         <div class="stats"><div class="stat"><b>${inf.dist.toFixed(0)} м</b><span>${s('to_pitch')}</span></div><div class="stat"><b>${inf.height.toFixed(1)} м</b><span>${s('height')}</span></div><div class="stat"><b>${inf.angle}°</b><span>${s('angle')}</span></div></div>
         ${picked.length > 1 ? `<div class="cmp"><small class="muted">${s('compare')}</small><div class="th-chips">${picked.map((p) => `<button class="chip${p === id ? ' on' : ''}" data-cmp="${p}">${label(p)}</button>`).join('')}</div></div>` : ''}</div></div>`;
       document.body.append(view); document.body.classList.add('no-scroll');
@@ -315,7 +337,7 @@
       sheet.addEventListener('pointercancel', () => { sw = null; });
       try { if (localStorage.getItem('stSheetMin') === '1') setMin(true); } catch (e) { /* ignore */ }
       if (!M3.available()) { view.querySelector('.sheet').classList.add('open'); return; }
-      M3.open(view.querySelector('canvas'), { sectors: d.sectors, taken: { [sec.id]: [...taken] }, sector: sec, row: r, seat: k, match: info.match,
+      M3.open(view.querySelector('canvas'), { sectors: d.sectors, concert: lay.concert, taken: { [sec.id]: [...taken] }, sector: sec, row: r, seat: k, match: info.match,
         onArrive: () => view.querySelector('.sheet').classList.add('open') });
     };
     const payForm = (sec) => {
@@ -335,7 +357,7 @@
         try {
           const { ticket } = await api('/stadium/book', { method: 'POST', body: { match_id: mid, sector: sec.id, seats: picked, card: { number: f.num.value, exp: f.exp.value, cvc: f.cvc.value, holder: f.holder.value } } });
           box.innerHTML = `<div class="ticket big"><div class="success"><span class="check">✓</span><h2>${s('done')}</h2></div>
-            <p><b>${esc(ticket.match.home)} — ${esc(ticket.match.away)}</b><br><span class="muted">${fmtDay(ticket.match.date)} · ${ticket.match.time}</span></p>
+            <p><b>${esc(evTitle(ticket.match))}</b><br><span class="muted">${fmtDay(ticket.match.date)} · ${ticket.match.time}</span></p>
             <p>${s('sector')} ${ticket.sector}: ${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
             <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div><div class="t-qr"><div id="stqr"></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div></div>`;
           if (window.QRCode) new QRCode(box.querySelector('#stqr'), { text: `KAISAR:${ticket.code}`, width: 160, height: 160 });
@@ -363,8 +385,8 @@
     const items = [];
     (S.cat ? S.cat.movies : []).forEach((m) => items.push({ ico: '🎬', title: L(m.title), sub: `${s('cinema')} · ${L(m.genre) || ''}`, href: `#/movie/${m.id}`, text: `${L(m.title)} ${m.title.kk || ''} ${m.title.ru || ''} ${L(m.genre) || ''}` }));
     [kai, cen, are].filter(Boolean).forEach((d) => d.matches.forEach((m) => items.push({
-      ico: d.stadium.id === 'arena' ? '🏒' : '⚽', title: `${m.home} — ${m.away}`, sub: `${fmtDay(m.date)} · ${m.time} · ${L(d.stadium.name)} · ${cityName(d.stadium.city_id)}`,
-      href: `#/stadium/${m.id}`, text: `${m.home} ${m.away} ${d.stadium.name.kk} ${d.stadium.name.ru} ${cityName(d.stadium.city_id)} футбол хоккей матч`,
+      ico: m.type === 'concert' ? '🎤' : d.stadium.id === 'arena' ? '🏒' : '⚽', title: evTitle(m), sub: `${fmtDay(m.date)} · ${m.time} · ${L(d.stadium.name)} · ${cityName(d.stadium.city_id)}`,
+      href: `#/stadium/${m.id}`, text: `${m.type === 'concert' ? `${m.title.kk} ${m.title.ru} концерт` : `${m.home} ${m.away}`} ${d.stadium.name.kk} ${d.stadium.name.ru} ${cityName(d.stadium.city_id)} футбол хоккей матч`,
     })));
     if (th) th.shows.forEach((x) => items.push({ ico: '🎭', title: L(x.play.title), sub: `${fmtDay(x.date)} · ${x.time} · ${L(x.play.author)} · ${L(th.theatre.name)}`,
       href: `#/theatre/${x.id}`, text: `${x.play.title.kk} ${x.play.title.ru} ${x.play.author.kk} ${x.play.author.ru} ${L(x.play.genre)} театр спектакль` }));

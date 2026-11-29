@@ -51,6 +51,10 @@ CITIES = [
     {"id": "kon", "name": {"kk": "Қонаев", "ru": "Конаев"}},
 ]
 CITY_IDS = {c["id"] for c in CITIES}
+# отдельные ТРЦ в городе со своим расписанием (первый ТРЦ города использует ключ самого города,
+# чтобы старые сеансы и билеты остались действительными): ключ локации → город
+MALL_LOCATIONS = {"alaesn": "ala", "alamsk": "ala"}
+LOCATION_IDS = CITY_IDS | set(MALL_LOCATIONS)
 DEFAULT_CITY = "kzo"
 
 HALLS = {

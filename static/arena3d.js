@@ -23,6 +23,11 @@
     return { x: dx * lo, z: dz * lo };
   }
   function seatPos(sec, row, seat) {
+    if (sec.kind === 'fan') { // танцпол: место по номеру билета на сетке перед сценой
+      // первые номера — в центре перед сценой, дальше — в стороны и назад
+      const k = seat - 1, c = k % 38, ri = Math.floor(k / 38) % 28, side = c % 2 ? 1 : -1;
+      return { x: 14 - ri * 1.4, y: 0.5, z: side * Math.ceil(c / 2) * 0.66 };
+    }
     const g = sec.tier ? UP : LOW;
     const span = sec.a1 - sec.a0, pad = span * 0.035;
     const a = sec.a0 + pad + ((seat - 0.5) / sec.seats) * (span - 2 * pad);
@@ -33,6 +38,7 @@
   const facing = (p) => ({ x: clamp(p.x, -(HX - R), HX - R), z: clamp(p.z, -(HZ - R), HZ - R) });
   function info(sec, row, seat) {
     const p = seatPos(sec, row, seat), f = facing(p);
+    if (sec.kind === 'fan') return { dist: Math.hypot(p.x - 21, p.z), height: 1.7, toEdge: Math.hypot(p.x - 21, p.z), angle: 0 };
     const toEdge = Math.max(1, Math.hypot(p.x - f.x, p.z - f.z) - (R - 3));
     return { dist: Math.hypot(p.x, p.z), height: p.y, toEdge, angle: Math.round(Math.atan2(p.y, toEdge) / RAD) };
   }
@@ -74,7 +80,36 @@
     });
   }
 
-  function build(sectors, takenBySector) {
+
+  // концертная сцена у торца (обращена к −x): помост, LED-стена, фермы, цветные прожекторы
+  function makeStage(scene, cx, depth, width, h, title) {
+    const g = new THREE.Group();
+    const dark = new THREE.MeshStandardMaterial({ color: 0x121318, roughness: 0.6 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(depth, h, width), dark); deck.position.set(0, h / 2, 0); g.add(deck);
+    const wallTex = canvasTex(1024, 384, (c, w, hh) => {
+      const gr = c.createLinearGradient(0, 0, w, hh); gr.addColorStop(0, '#5b1d9e'); gr.addColorStop(0.5, '#c2185b'); gr.addColorStop(1, '#1f56b5');
+      c.fillStyle = gr; c.fillRect(0, 0, w, hh);
+      c.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x < w; x += 16) c.fillRect(x, 0, 1, hh);
+      c.fillStyle = '#fff'; c.font = 'bold 92px Arial'; c.textAlign = 'center'; c.fillText(title || '3D TICKET LIVE', w / 2, hh / 2 + 30);
+    });
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.9, width * 0.33), new THREE.MeshBasicMaterial({ map: wallTex, toneMapped: false }));
+    led.rotation.y = -Math.PI / 2; led.position.set(depth / 2 - 0.2, h + width * 0.165 + 0.5, 0); g.add(led);
+    const truss = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.7, roughness: 0.35 });
+    [-1, 1].forEach((sz) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, width * 0.45, 0.5), truss); t.position.set(-depth / 2 + 0.5, h + width * 0.225, sz * width * 0.47); g.add(t); });
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, width * 0.98), truss); top.position.set(-depth / 2 + 0.5, h + width * 0.45, 0); g.add(top);
+    ['#ff3d9a', '#5b8cff', '#a64dff', '#3ee0c8'].forEach((cl, i) => {
+      const z = (-0.36 + i * 0.24) * width;
+      const sp = new THREE.SpotLight(new THREE.Color(cl), 1.2, 60, Math.PI / 9, 0.5, 1);
+      sp.position.set(-depth / 2 + 0.5, h + width * 0.44, z); sp.target.position.set(-depth * 2, 0, z * 0.6); g.add(sp, sp.target);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(width * 0.08, width * 0.5, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(cl), transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      beam.position.set(-depth / 2 - width * 0.12, h + width * 0.2, z); beam.rotation.z = -0.5; g.add(beam);
+    });
+    g.position.set(cx, 0, 0); scene.add(g);
+    return g;
+  }
+
+  function build(sectors, takenBySector, concert) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070d);
     scene.fog = new THREE.Fog(0x05070d, 120, 260);
@@ -101,8 +136,13 @@
     const benchMat = new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.7 });
     [-9, 9].forEach((x) => { const b = new THREE.Mesh(new THREE.BoxGeometry(8, 1.1, 1.6), benchMat); b.position.set(x, 0.55, -16.2); scene.add(b); });
     [-3, 3].forEach((x) => { const b = new THREE.Mesh(new THREE.BoxGeometry(3, 1.1, 1.6), benchMat); b.position.set(x, 0.55, 16.2); scene.add(b); });
-    // ворота
-    [-26, 26].forEach((x) => {
+    // концерт: лёд закрыт настилом, сцена у правого торца; иначе — хоккейные ворота
+    if (concert) {
+      const cover = new THREE.Mesh(new THREE.ShapeGeometry(rrect(30, 15, 8.5), 24), new THREE.MeshStandardMaterial({ color: 0x22242c, roughness: 0.9, side: THREE.DoubleSide }));
+      cover.rotation.x = Math.PI / 2; cover.position.y = 0.04; scene.add(cover);
+      makeStage(scene, 25, 9, 24, 1.6);
+    }
+    if (!concert) [-26, 26].forEach((x) => {
       const goal = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.22, 1.83), new THREE.MeshStandardMaterial({ color: 0xd8262e, wireframe: true }));
       goal.position.set(x + (x < 0 ? -0.55 : 0.55), 0.61, 0); scene.add(goal);
     });
@@ -214,7 +254,7 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 600);
-    const built = build(opts.sectors, opts.taken || {});
+    const built = build(opts.sectors, opts.taken || {}, opts.concert);
     ctx = { renderer, camera, ...built, raf: 0 };
     window.addEventListener('resize', resize);
     resize();
@@ -227,12 +267,13 @@
     const endDrag = () => { look.drag = null; };
     canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 
-    const p = seatPos(opts.sector, opts.row, opts.seat), f = facing(p);
+    const fan = opts.sector.kind === 'fan';
+    const p = seatPos(opts.sector, opts.row, opts.seat), f = fan ? { x: 40, z: p.z * 0.2 } : facing(p);
     const mark = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0x5fd38d, emissive: 0x1d6b3e, emissiveIntensity: 0.8 }));
     mark.position.set(p.x, p.y + 0.23, p.z); ctx.scene.add(mark);
     const inward = new THREE.Vector3(f.x - p.x, 0, f.z - p.z).normalize();
     const eye = new THREE.Vector3(p.x, p.y + 1.15, p.z).addScaledVector(inward, 0.2);
-    const lookEnd = new THREE.Vector3(p.x * 0.25, 0, p.z * 0.25);
+    const lookEnd = fan ? new THREE.Vector3(26, 4, 0) : opts.concert ? new THREE.Vector3(20, 2, 0) : new THREE.Vector3(p.x * 0.25, 0, p.z * 0.25);
     const start = new THREE.Vector3(0, 26, 0.1), center = new THREE.Vector3(0, 0, 0);
     const mid = new THREE.Vector3(p.x * 0.7, 24, p.z * 0.7);
     look.yaw = look.tYaw = look.pitch = look.tPitch = 0;
@@ -271,5 +312,5 @@
     ctx.renderer.dispose(); ctx.renderer.forceContextLoss();
     ctx = null;
   }
-  window.Arena3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, onContour };
+  window.Arena3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, onContour, makeStage };
 })();

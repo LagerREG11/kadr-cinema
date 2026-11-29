@@ -185,6 +185,43 @@ STADIUMS = {
 
 TEAMS = ["Қайрат", "Астана", "Тобыл", "Ордабасы", "Ақтөбе", "Елімай", "Жетісу", "Атырау", "Қайсар"]
 
+# ---------- Концерты (демо): сцена у одного торца, сектора за сценой закрыты, танцпол — стоячие билеты ----------
+CONCERT_TITLES = [
+    {"kk": "Qazaq Pop Fest", "ru": "Qazaq Pop Fest"},
+    {"kk": "Симфониялық рок: Ұлы Дала", "ru": "Симфонический рок: Великая степь"},
+    {"kk": "Жаңа жыл концерті", "ru": "Новогодний концерт"},
+]
+CONCERT = {
+    "arena": {"prefix": "x", "closed": ["B1", "B2", "B3", "C3", "C4"], "fan_seats": 2500, "fan_price": 10000,
+              "weekday": 5, "hour": 20},  # суббота
+    "central": {"prefix": "y", "closed": [str(n) for n in range(18, 29)], "fan_seats": 8000, "fan_price": 12000,
+                "weekday": 4, "hour": 19},  # пятница
+}
+
+
+def fan_sector(sid):
+    c = CONCERT[sid]
+    return {"id": "FAN", "stand": "F", "tier": 0, "a0": 0, "a1": 0, "rows": 1, "seats": c["fan_seats"],
+            "kind": "fan", "price": c["fan_price"]}
+
+
+def concerts(today: date, sid: str) -> list[dict]:
+    c = CONCERT.get(sid)
+    if not c:
+        return []
+    out = []
+    d = today + timedelta(days=(c["weekday"] - today.weekday()) % 7 or 7)
+    for k in range(3):
+        day = d + timedelta(days=14 * k + 7)
+        out.append({
+            "id": f"{c['prefix']}{day:%Y%m%d}", "stadium": sid, "type": "concert",
+            "title": CONCERT_TITLES[(today.toordinal() // 14 + k) % len(CONCERT_TITLES)],
+            "date": day.isoformat(), "time": f"{c['hour']:02d}:00",
+            "starts_at": datetime.combine(day, time(c["hour"], 0)).isoformat(timespec="minutes"),
+            "tournament": {"kk": "Концерт (демо)", "ru": "Концерт (демо)"},
+        })
+    return out
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS stadium_tickets (
     id INTEGER PRIMARY KEY,
@@ -239,11 +276,26 @@ def find_match(mid: str):
     for sid, st in STADIUMS.items():
         if mid[:1] == st["info"]["prefix"]:
             return next((m for m in matches(_d.now().date(), sid) if m["id"] == mid), None)
+        if sid in CONCERT and mid[:1] == CONCERT[sid]["prefix"]:
+            return next((m for m in concerts(_d.now().date(), sid) if m["id"] == mid), None)
     return None
 
 
 def _sectors_of(m):
-    return STADIUMS[m["stadium"]]["by_id"]
+    """Сектора, доступные на событии: на концерте — без закрытых за сценой и с танцполом."""
+    by_id = STADIUMS[m["stadium"]]["by_id"]
+    if m.get("type") != "concert":
+        return by_id
+    closed = set(CONCERT[m["stadium"]]["closed"])
+    out = {k: v for k, v in by_id.items() if k not in closed}
+    out["FAN"] = fan_sector(m["stadium"])
+    return out
+
+
+def _layout(m):
+    if m.get("type") != "concert":
+        return {"concert": False, "closed": [], "extra": []}
+    return {"concert": True, "closed": CONCERT[m["stadium"]]["closed"], "extra": [fan_sector(m["stadium"])]}
 
 
 @bp.get("")
@@ -253,7 +305,9 @@ def info():
     sid = q.get("id") or next((k for k, v in STADIUMS.items() if v["info"]["city_id"] == q.get("city")), "kaisar")
     st = STADIUMS.get(sid, STADIUMS["kaisar"])
     sid = st["info"]["id"]
-    return jsonify(stadium=st["info"], sectors=st["sectors"], total=st["total"], matches=matches(_d.now().date(), sid))
+    today = _d.now().date()
+    events = sorted(matches(today, sid) + concerts(today, sid), key=lambda e: e["starts_at"])
+    return jsonify(stadium=st["info"], sectors=st["sectors"], total=st["total"], matches=events)
 
 
 @bp.get("/matches/<mid>")
@@ -263,7 +317,7 @@ def match_view(mid):
         return _d.err("not_found", 404)
     sold = {r[0]: r[1] for r in _d.db().execute(
         "SELECT sector, COUNT(*) FROM stadium_tickets WHERE match_id = ? GROUP BY sector", (mid,))}
-    return jsonify(match=m, sold=sold)
+    return jsonify(match=m, sold=sold, layout=_layout(m))
 
 
 @bp.get("/matches/<mid>/sectors/<sid>")
@@ -328,6 +382,7 @@ def my_tickets():
         g["total"] += r["price"]
     for g in groups.values():
         g["match"] = find_match(g["match_id"])
-        sid = next((k for k, v in STADIUMS.items() if v["info"]["prefix"] == g["match_id"][:1]), "kaisar")
+        sid = next((k for k, v in STADIUMS.items() if v["info"]["prefix"] == g["match_id"][:1]),
+                   next((k for k, v in CONCERT.items() if v["prefix"] == g["match_id"][:1]), "kaisar"))
         g["stadium"] = STADIUMS[sid]["info"]["name"]
     return jsonify(tickets=list(groups.values()))

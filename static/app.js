@@ -159,7 +159,8 @@
   const ratingOf = (m) => (S.cat.ratings && S.cat.ratings[m.id]) || null;
   const starsTxt = (m) => { const r = ratingOf(m); return r ? `<span class="rating">★ ${r.avg.toFixed(1)} <small>(${r.count})</small></span>` : ''; };
   const kidsOk = (m) => !S.kids || m.age <= 6;
-  const cityName = (id) => L(((S.cat && S.cat.cities) || []).find((c) => c.id === id)?.name) || '';
+  const cityName = (id) => { const ml = window.MALL_BY_LOC && window.MALL_BY_LOC[id]; const cid = ml ? ml.city : id; return L(((S.cat && S.cat.cities) || []).find((c) => c.id === cid)?.name) || ''; };
+  const placeName = (id) => { const ml = window.MALL_BY_LOC && window.MALL_BY_LOC[id]; return ml ? `${ml.name}, ${cityName(id)}` : cityName(id); };
 
   // ---------- Выбор города ----------
   function openCityPicker(first) {
@@ -348,9 +349,12 @@
   }
 
   // ---------- Данные ----------
+  // расписание выбранного ТРЦ (у каждого ТРЦ своё), без ТРЦ — города
+  const schedLoc = () => { const m = window.currentMall && window.currentMall(); return (m && m.loc) || S.city; };
   async function loadSchedule(day) {
-    const key = `${S.city}|${day}`;
-    if (!S.sched[key]) S.sched[key] = (await api(`/schedule?date=${day}&city=${encodeURIComponent(S.city)}`)).shows;
+    const loc = schedLoc();
+    const key = `${loc}|${day}`;
+    if (!S.sched[key]) S.sched[key] = (await api(`/schedule?date=${day}&city=${encodeURIComponent(loc)}`)).shows;
     return S.sched[key];
   }
 
@@ -552,7 +556,7 @@
   }
 
   // ---------- Страница: выбор мест ----------
-  const showLine = (show) => `${show.city ? cityName(show.city) + ' · ' : ''}${fmtDay(show.date)}, ${show.time} · ${S.cat.halls[show.hall].name} · ${show.format} · ${langLabel(show.lang)}`;
+  const showLine = (show) => `${show.city ? placeName(show.city) + ' · ' : ''}${fmtDay(show.date)}, ${show.time} · ${S.cat.halls[show.hall].name} · ${show.format} · ${langLabel(show.lang)}`;
   const AISLES = [3, 11];
 
   async function pageSession(page, id) {
@@ -586,7 +590,7 @@
         <div class="sp-info">
           <h2>${esc(L(movie.title))}</h2>
           <p class="sp-meta">${dateShort} • ${show.time}–${endTime(show)} • ${show.format} <span class="badge">${langLabel(show.lang)}</span> <span class="badge badge-age">${movie.age}+</span></p>
-          <p class="sp-place">${esc(window.currentMall && window.currentMall() ? window.currentMall().name : cityName(show.city))} • ${esc(S.cat.halls[show.hall].name)}</p>
+          <p class="sp-place">${esc(placeName(show.city))} • ${esc(S.cat.halls[show.hall].name)}</p>
         </div>
       </div>
       ${show.past ? `<p class="warn">${t('show_started')}</p>` : ''}
@@ -1072,7 +1076,7 @@
     if (kind === 'stadium') {
       ico = '🏟️';
       const stName = x.stadium ? L(x.stadium) : 'Қайсар Арена';
-      title = x.match ? `${esc(x.match.home)} — ${esc(x.match.away)}` : esc(stName);
+      title = x.match ? esc(window.evTitle ? window.evTitle(x.match) : `${x.match.home} — ${x.match.away}`) : esc(stName);
       line = `${fmtDay(x.match ? x.match.date : idDate(x.match_id))}${x.match ? ' · ' + x.match.time : ''} · ${esc(stName)}`;
       seats = x.seats.map((p) => `<li><span>${ST('sector')} ${esc(x.sector)} · ${ST('row')} ${p.split('-')[0]}, ${ST('seat')} ${p.split('-')[1]}</span></li>`).join('');
     } else {
@@ -1366,7 +1370,7 @@
     [/^\/stadium$/, (p) => window.StadiumPage(p)],
     [/^\/theatre$/, (p) => window.TheatrePage(p)],
     [/^\/theatre\/(t\d{8}-\d{4})$/, (p, sid) => window.TheatreShowPage(p, sid)],
-    [/^\/stadium\/([mch]\d{8})$/, (p, mid) => window.StadiumMatchPage(p, mid)],
+    [/^\/stadium\/([mchxy]\d{8})$/, (p, mid) => window.StadiumMatchPage(p, mid)],
     [/^\/arena$/, (p) => window.StadiumPage(p, 'id=arena')],
     [/^\/search$/, (p, q) => window.SearchPage(p, q)],
     [/^\/movie\/(\d+)$/, pageMovie],

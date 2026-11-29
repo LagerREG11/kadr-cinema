@@ -221,7 +221,7 @@ def list_shows():
     except ValueError:
         return err("bad_date")
     city = request.args.get("city", C.DEFAULT_CITY)
-    if city not in C.CITY_IDS:
+    if city not in C.LOCATION_IDS:
         return err("bad_city")
     conn = db()
     shows = store.shows_for_day(conn, day, city, include_cancelled=True)
@@ -238,7 +238,7 @@ def create_show():
     conn = db()
     try:
         day = _admin_day(d.get("date"))
-        city = d.get("city") if d.get("city") in C.CITY_IDS else None
+        city = d.get("city") if d.get("city") in C.LOCATION_IDS else None
         if not city:
             raise ValueError("bad_city")
         hh, mm = map(int, str(d.get("time", "")).split(":"))
@@ -304,7 +304,7 @@ def clear_hall():
     try:
         day = _admin_day(d.get("date"))
         city = d.get("city")
-        if city not in C.CITY_IDS:
+        if city not in C.LOCATION_IDS:
             raise ValueError
         hall = int(d.get("hall"))
         if hall not in C.HALLS:
