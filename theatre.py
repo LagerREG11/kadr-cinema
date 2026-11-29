@@ -13,6 +13,8 @@ from types import SimpleNamespace
 
 from flask import Blueprint, jsonify
 
+import venue_data
+
 bp = Blueprint("theatre", __name__, url_prefix="/api/theatre")
 _d = SimpleNamespace()
 
@@ -79,7 +81,7 @@ def init(conn):
     conn.executescript(SCHEMA)
 
 
-def shows(today: date) -> list[dict]:
+def _demo_shows(today: date) -> list[dict]:
     """Демо-афиша на 3 недели: чт–пт 19:00, сб 18:30, вс 12:00."""
     out = []
     for i in range(1, 22):
@@ -96,13 +98,32 @@ def shows(today: date) -> list[dict]:
     return out
 
 
+def shows(today: date, include_hidden: bool = False) -> list[dict]:
+    """Демо-афиша + спектакли, добавленные администратором; без скрытых."""
+    out = _demo_shows(today)
+    for r in venue_data.custom_events(_d.db(), "theatre"):
+        if r["day"] < today.isoformat() or r["play_id"] not in PLAYS_BY_ID:
+            continue
+        day = date.fromisoformat(r["day"])
+        hh, mm = map(int, r["time"].split(":"))
+        out.append({"id": r["id"], "play": PLAYS_BY_ID[r["play_id"]], "date": r["day"], "time": r["time"], "custom": True,
+                    "starts_at": datetime.combine(day, time(hh, mm)).isoformat(timespec="minutes")})
+    hidden = set() if include_hidden else venue_data.hidden_ids(_d.db())
+    return sorted([x for x in out if x["id"] not in hidden], key=lambda x: x["starts_at"])
+
+
+def priced_rows() -> list[dict]:
+    over = venue_data.prices(_d.db(), "theatre")
+    return [dict(r, price=over.get(r["zone"], r["price"])) for r in ROWS]
+
+
 def find_show(sid: str):
     return next((s for s in shows(_d.now().date()) if s["id"] == sid), None)
 
 
 @bp.get("")
 def info():
-    return jsonify(theatre=THEATRE, rows=ROWS, total=TOTAL_SEATS, shows=shows(_d.now().date()))
+    return jsonify(theatre=THEATRE, rows=priced_rows(), total=TOTAL_SEATS, shows=shows(_d.now().date()))
 
 
 @bp.get("/shows/<sid>")
@@ -132,7 +153,8 @@ def book():
     total = 0
     for x in seats:
         m = SEAT_RE.match(x)
-        row = ROWS_BY_N.get(int(m.group(1))) if m else None
+        rows_now = {r["row"]: r for r in priced_rows()}
+        row = rows_now.get(int(m.group(1))) if m else None
         if not row or not 1 <= int(m.group(2)) <= row["seats"]:
             return _d.err("bad_seats")
         total += row["price"]
@@ -145,7 +167,7 @@ def book():
     try:
         with conn:
             for x in seats:
-                price = ROWS_BY_N[int(x.split("-")[0])]["price"]
+                price = {r["row"]: r for r in priced_rows()}[int(x.split("-")[0])]["price"]
                 conn.execute("INSERT INTO theatre_tickets (code, user_id, show_id, seat, price, card_last4, created_at) "
                              "VALUES (?, ?, ?, ?, ?, ?, ?)", (code, user["id"], s["id"], x, price, last4, ts))
     except _d.IntegrityError:

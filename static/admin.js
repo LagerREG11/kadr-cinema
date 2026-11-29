@@ -5,7 +5,7 @@
 
   const TX = {
     kk: {
-      title: 'Админ-панель', city: 'Қала', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
+      title: 'Админ-панель', city: 'Қала', tab_venues: 'Алаңдар', venue: 'Алаң', v_events: 'Оқиғалар', v_title: 'Атауы', v_type: 'Түрі', v_own: 'өзіңіздікі', v_hidden: 'Жасырылған', v_on_sale: 'Сатылымда', v_restore: 'Қайтару', v_delete: 'Өшіру', v_hide: 'Жасыру', v_add: 'Оқиға қосу', v_add_btn: 'Қосу', v_home: 'Үй командасы', v_away: 'Қонақ команда', v_base: 'бастапқы', v_done: 'Дайын', v_added: 'Оқиға қосылды', v_prices_saved: 'Бағалар сақталды', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: '1–5 қатар', z_parter: '6–10 қатар', z_amfi: '11–16 қатар', z_amfi_back: '17–22 қатар', e_has_tickets: 'Билеттер сатылған — өшіруге болмайды', e_event_exists: 'Бұл уақытта оқиға бар', e_bad_event: 'Өрістерді толтырыңыз', e_bad_date: 'Күн қате', e_bad_time: 'Уақыт қате', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
       revenue: 'Барлық түсім', today: 'Бүгінгі түсім', tickets: 'Сатылған билет', bookings: 'Тапсырыстар',
       by_movie: 'Фильмдер бойынша', by_day: 'Күндер бойынша (30 күн)', recent: 'Соңғы сатылымдар', nothing: 'Әзірге сатылым жоқ',
       movie: 'Фильм', revenue_s: 'Түсім', day: 'Күн', code: 'Код', customer: 'Сатып алушы', show: 'Сеанс', seats: 'Орындар', sum: 'Сома', when: 'Уақыты',
@@ -27,10 +27,10 @@
       e_has_tickets: 'Билет сатылған сеансты болдыруға болмайды', e_bad_time: 'Уақыт қате (5 минутқа бөлінуі керек, болашақта)',
       e_bad_title: 'Атауын жазыңыз (орысша міндетті)', e_bad_genre: 'Жанрын жазыңыз', e_bad_about: 'Сипаттамасын жазыңыз', e_bad_trailer: 'YouTube сілтемесі қате',
       e_bad_poster_url: 'Постер сілтемесі https:// басталуы керек', e_bad_langs: 'Кемінде бір тіл таңдаңыз', e_bad_duration: 'Ұзақтығы 30–300 минут', e_bad_price: 'Баға қате',
-      db_note: 'Ескерту: тегін хостингте дерекқор қайта іске қосқанда тазаланады — өзгерістер уақытша. Тұрақты дерекқор қосу керек.',
+      db_note: 'Дерекқор: Render PostgreSQL. Тегін жоспар шамамен 26.12.2026 дейін — одан кейін ақылы жоспарға ауысу немесе дерекқорды көшіру керек.',
     },
     ru: {
-      title: 'Админ-панель', city: 'Город', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
+      title: 'Админ-панель', city: 'Город', tab_venues: 'Площадки', venue: 'Площадка', v_events: 'События', v_title: 'Название', v_type: 'Тип', v_own: 'своё', v_hidden: 'Скрыто', v_on_sale: 'В продаже', v_restore: 'Вернуть', v_delete: 'Удалить', v_hide: 'Скрыть', v_add: 'Добавить событие', v_add_btn: 'Добавить', v_home: 'Хозяева', v_away: 'Гости', v_base: 'базовая', v_done: 'Готово', v_added: 'Событие добавлено', v_prices_saved: 'Цены сохранены', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: 'ряды 1–5', z_parter: 'ряды 6–10', z_amfi: 'ряды 11–16', z_amfi_back: 'ряды 17–22', e_has_tickets: 'Есть проданные билеты — удалить нельзя', e_event_exists: 'На это время уже есть событие', e_bad_event: 'Заполните поля', e_bad_date: 'Неверная дата', e_bad_time: 'Неверное время', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
       revenue: 'Выручка всего', today: 'Выручка сегодня', tickets: 'Продано билетов', bookings: 'Заказов',
       by_movie: 'По фильмам', by_day: 'По дням (30 дней)', recent: 'Последние продажи', nothing: 'Продаж пока нет',
       movie: 'Фильм', revenue_s: 'Выручка', day: 'День', code: 'Код', customer: 'Покупатель', show: 'Сеанс', seats: 'Места', sum: 'Сумма', when: 'Когда',
@@ -52,7 +52,7 @@
       e_has_tickets: 'Нельзя отменить сеанс, на который проданы билеты', e_bad_time: 'Неверное время (кратно 5 минутам и в будущем)',
       e_bad_title: 'Укажите название (на русском обязательно)', e_bad_genre: 'Укажите жанр', e_bad_about: 'Укажите описание', e_bad_trailer: 'Неверная ссылка YouTube',
       e_bad_poster_url: 'Ссылка на постер должна начинаться с https://', e_bad_langs: 'Выберите хотя бы один язык', e_bad_duration: 'Длительность 30–300 минут', e_bad_price: 'Неверная цена',
-      db_note: 'Внимание: на бесплатном хостинге база очищается при перезапуске — изменения временные. Нужна постоянная база данных.',
+      db_note: 'База данных: Render PostgreSQL. Бесплатный план — примерно до 26.12.2026, затем нужен платный план или перенос базы.',
     },
   };
   const a = (key, vars = {}) => {
@@ -78,7 +78,7 @@
       <h1>${a('title')}</h1>
       <p class="note admin-note">${a('db_note')}</p>
       <div class="tabs" role="tablist">
-        ${['stats', 'movies', 'shows', 'prices'].map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
+        ${['stats', 'movies', 'shows', 'prices', 'venues'].map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
       </div>
       <div id="aBody"><div class="skeleton"></div></div>`;
     page.querySelectorAll('[data-atab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.atab; AdminPage(page); }));
@@ -88,11 +88,78 @@
       if (tab === 'stats') await renderStats(body, ok);
       else if (tab === 'movies') await renderMovies(body, ok);
       else if (tab === 'shows') await renderShows(body, ok);
+      else if (tab === 'venues') await renderVenues(body, ok);
       else await renderPrices(body, ok);
     } catch (e) {
       if (ok()) body.innerHTML = `<p class="empty">${esc(aerr(e))}</p>`;
     }
   };
+
+
+  // ---------- Площадки: стадионы, арена, театр ----------
+  let venueSel = 'kaisar';
+  async function renderVenues(body, ok) {
+    const { api, esc, L, money, toast, fmtDay } = K();
+    const { venues, plays } = await api('/admin/venues');
+    if (!ok()) return;
+    const v = venues.find((x) => x.id === venueSel) || venues[0];
+    const kindName = (k) => (window.StadiumTX ? window.StadiumTX(k) : k);
+    const zoneName = { front: a('z_front'), parter: a('z_parter'), amfi: a('z_amfi'), amfi_back: a('z_amfi_back') };
+    const typeName = { match: a('t_match'), concert: a('t_concert'), play: a('t_play') };
+    body.innerHTML = `
+      <div class="arow aform"><label class="field"><span>${a('venue')}</span><select id="vSel">${venues.map((x) => `<option value="${x.id}" ${x.id === v.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
+      <section class="card"><h3>${a('v_events')}</h3>
+        ${v.events.length ? `<div class="tscroll"><table class="atable"><thead><tr><th>${a('day')}</th><th>${a('time')}</th><th>${a('v_title')}</th><th>${a('v_type')}</th><th class="num">${a('sold')}</th><th>${a('status')}</th><th></th></tr></thead><tbody>
+        ${v.events.map((e) => `<tr class="${e.hidden ? 'muted' : ''}"><td>${fmtDay(e.date)}</td><td>${e.time}</td><td>${esc(L(e.title))}${e.custom ? ` <span class="tag">${a('v_own')}</span>` : ''}</td>
+          <td>${typeName[e.type] || e.type}</td><td class="num">${e.sold}</td><td>${e.hidden ? a('v_hidden') : a('v_on_sale')}</td>
+          <td>${e.hidden ? `<button class="btn btn-ghost-b btn-sm" data-restore="${e.id}">${a('v_restore')}</button>`
+            : `<button class="btn btn-ghost-b btn-sm" data-del="${e.id}" ${e.sold ? 'disabled title="' + a('e_has_tickets') + '"' : ''}>${e.custom ? a('v_delete') : a('v_hide')}</button>`}</td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="empty">${a('nothing')}</p>`}
+      </section>
+      <form class="card aform" id="vAdd" novalidate><h3>${a('v_add')}</h3>
+        <div class="pgrid">
+          <label class="field"><span>${a('v_type')}</span><select name="type">${v.types.map((t) => `<option value="${t}">${typeName[t]}</option>`).join('')}</select></label>
+          <label class="field"><span>${a('day')}</span><input type="date" name="date" required></label>
+          <label class="field"><span>${a('time')}</span><input type="time" name="time" value="19:00" required></label>
+          <label class="field" data-for="match"><span>${a('v_home')}</span><input name="home" maxlength="40"></label>
+          <label class="field" data-for="match"><span>${a('v_away')}</span><input name="away" maxlength="40"></label>
+          <label class="field" data-for="concert"><span>${a('v_title')} (ҚАЗ)</span><input name="title_kk" maxlength="60"></label>
+          <label class="field" data-for="concert"><span>${a('v_title')} (РУС)</span><input name="title_ru" maxlength="60"></label>
+          <label class="field" data-for="play"><span>${a('t_play')}</span><select name="play_id">${plays.map((p) => `<option value="${p.id}">${esc(L(p.title))}</option>`).join('')}</select></label>
+        </div>
+        <p class="form-err" role="alert"></p>
+        <button class="btn btn-green" type="submit">${a('v_add_btn')}</button>
+      </form>
+      <form class="card aform" id="vPrices" novalidate><h3>${a('tab_prices')}</h3>
+        <div class="pgrid">${v.kinds.map((k) => `<label class="field"><span>${esc(zoneName[k.kind] || kindName(k.kind))} <small class="muted">(${a('v_base')} ${money(k.base)})</small></span><input type="number" min="0" step="500" name="${k.kind}" value="${k.price}"></label>`).join('')}</div>
+        <p class="form-err" role="alert"></p>
+        <button class="btn btn-green" type="submit">${a('save')}</button>
+      </form>`;
+    const rerender = () => renderVenues(body, ok);
+    body.querySelector('#vSel').addEventListener('change', (e) => { venueSel = e.target.value; rerender(); });
+    body.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api(`/admin/venues/events/${b.dataset.del}`, { method: 'DELETE', body: {} }); toast(a('v_done')); rerender(); } catch (err) { toast(aerr(err)); }
+    }));
+    body.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api(`/admin/venues/events/${b.dataset.restore}/restore`, { method: 'POST', body: {} }); toast(a('v_done')); rerender(); } catch (err) { toast(aerr(err)); }
+    }));
+    const add = body.querySelector('#vAdd');
+    const sync = () => add.querySelectorAll('[data-for]').forEach((el) => { el.hidden = el.dataset.for !== add.elements.type.value; });
+    add.elements.type.addEventListener('change', sync); sync();
+    add.elements.date.min = new Date().toISOString().slice(0, 10);
+    add.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = add.elements;
+      const payload = { type: f.type.value, date: f.date.value, time: f.time.value, home: f.home.value, away: f.away.value, title_kk: f.title_kk.value, title_ru: f.title_ru.value, play_id: f.play_id.value };
+      try { await api(`/admin/venues/${v.id}/events`, { method: 'POST', body: payload }); toast(a('v_added')); rerender(); } catch (err) { add.querySelector('.form-err').textContent = aerr(err); }
+    });
+    const pf = body.querySelector('#vPrices');
+    pf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prices = Object.fromEntries(v.kinds.map((k) => [k.kind, Number(pf.elements[k.kind].value)]));
+      try { await api(`/admin/venues/${v.id}/prices`, { method: 'PUT', body: { prices } }); toast(a('v_prices_saved')); rerender(); } catch (err) { pf.querySelector('.form-err').textContent = aerr(err); }
+    });
+  }
 
   // ---------- Обзор ----------
   async function renderStats(body, ok) {

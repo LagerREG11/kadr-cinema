@@ -15,6 +15,8 @@ from types import SimpleNamespace
 
 from flask import Blueprint, jsonify
 
+import venue_data
+
 bp = Blueprint("stadium", __name__, url_prefix="/api/stadium")
 _d = SimpleNamespace()
 
@@ -205,7 +207,7 @@ def fan_sector(sid):
             "kind": "fan", "price": c["fan_price"]}
 
 
-def concerts(today: date, sid: str) -> list[dict]:
+def _demo_concerts(today: date, sid: str) -> list[dict]:
     c = CONCERT.get(sid)
     if not c:
         return []
@@ -246,7 +248,7 @@ def init(conn):
     conn.executescript(SCHEMA)
 
 
-def matches(today: date, sid: str = "kaisar") -> list[dict]:
+def _demo_matches(today: date, sid: str = "kaisar") -> list[dict]:
     """Демо-расписание: домашние матчи хозяев стадиона по выходным."""
     st = STADIUMS[sid]["info"]
     teams = st.get("teams") or [t for t in TEAMS if t != st["home"]]
@@ -281,21 +283,59 @@ def find_match(mid: str):
     return None
 
 
+def _custom(sid: str, kind: str, today: date) -> list[dict]:
+    """События площадки, добавленные администратором (только будущие)."""
+    st = STADIUMS[sid]["info"]
+    prefix = st["prefix"] if kind == "match" else CONCERT.get(sid, {}).get("prefix")
+    if not prefix:
+        return []
+    out = []
+    for r in venue_data.custom_events(_d.db(), sid):
+        if r["type"] != kind or r["day"] < today.isoformat():
+            continue
+        day = date.fromisoformat(r["day"])
+        hh, mm = map(int, r["time"].split(":"))
+        ev = {"id": r["id"], "stadium": sid, "date": r["day"], "time": r["time"], "custom": True,
+              "starts_at": datetime.combine(day, time(hh, mm)).isoformat(timespec="minutes")}
+        if kind == "concert":
+            ev.update(type="concert", title={"kk": r["title_kk"], "ru": r["title_ru"] or r["title_kk"]}, tournament={"kk": "Концерт", "ru": "Концерт"})
+        else:
+            ev.update(home=r["home"], away=r["away"], tournament={"kk": r["title_kk"] or "Матч", "ru": r["title_ru"] or "Матч"})
+        out.append(ev)
+    return out
+
+
+def matches(today: date, sid: str = "kaisar", include_hidden: bool = False) -> list[dict]:
+    hidden = set() if include_hidden else venue_data.hidden_ids(_d.db())
+    return [m for m in _demo_matches(today, sid) + _custom(sid, "match", today) if m["id"] not in hidden]
+
+
+def concerts(today: date, sid: str, include_hidden: bool = False) -> list[dict]:
+    hidden = set() if include_hidden else venue_data.hidden_ids(_d.db())
+    return [m for m in _demo_concerts(today, sid) + _custom(sid, "concert", today) if m["id"] not in hidden]
+
+
+def priced(sid: str, sectors) -> list[dict]:
+    """Сектора с ценами, изменёнными администратором (по виду зоны)."""
+    over = venue_data.prices(_d.db(), sid)
+    return [dict(sc, price=over.get(sc["kind"], sc["price"])) for sc in sectors]
+
+
 def _sectors_of(m):
     """Сектора, доступные на событии: на концерте — без закрытых за сценой и с танцполом."""
-    by_id = STADIUMS[m["stadium"]]["by_id"]
+    by_id = {sc["id"]: sc for sc in priced(m["stadium"], STADIUMS[m["stadium"]]["sectors"])}
     if m.get("type") != "concert":
         return by_id
     closed = set(CONCERT[m["stadium"]]["closed"])
     out = {k: v for k, v in by_id.items() if k not in closed}
-    out["FAN"] = fan_sector(m["stadium"])
+    out["FAN"] = priced(m["stadium"], [fan_sector(m["stadium"])])[0]
     return out
 
 
 def _layout(m):
     if m.get("type") != "concert":
         return {"concert": False, "closed": [], "extra": []}
-    return {"concert": True, "closed": CONCERT[m["stadium"]]["closed"], "extra": [fan_sector(m["stadium"])]}
+    return {"concert": True, "closed": CONCERT[m["stadium"]]["closed"], "extra": priced(m["stadium"], [fan_sector(m["stadium"])])}
 
 
 @bp.get("")
@@ -307,7 +347,7 @@ def info():
     sid = st["info"]["id"]
     today = _d.now().date()
     events = sorted(matches(today, sid) + concerts(today, sid), key=lambda e: e["starts_at"])
-    return jsonify(stadium=st["info"], sectors=st["sectors"], total=st["total"], matches=events)
+    return jsonify(stadium=st["info"], sectors=priced(sid, st["sectors"]), total=st["total"], matches=events)
 
 
 @bp.get("/matches/<mid>")

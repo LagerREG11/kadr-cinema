@@ -27,6 +27,7 @@ import dbconn
 import extras
 import stadium
 import theatre
+import venue_data
 import posters
 import store
 
@@ -121,6 +122,7 @@ def init_db() -> None:
     extras.init(conn)
     stadium.init(conn)
     theatre.init(conn)
+    venue_data.init(conn)
     conn.close()
 
 

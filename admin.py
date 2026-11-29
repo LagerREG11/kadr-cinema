@@ -354,3 +354,170 @@ def put_prices():
                 conn.execute("UPDATE showtimes SET prices = ? WHERE id = ?", (json.dumps(p), r["id"]))
                 updated += 1
     return jsonify(prices=cfg, updated=updated)
+
+
+
+# ---------- Площадки: стадионы, арена, театр ----------
+VENUES = ("kaisar", "central", "arena", "theatre")
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+def _venue_mods():
+    import stadium
+    import theatre
+    import venue_data
+    return stadium, theatre, venue_data
+
+
+def _venue_kinds(vid):
+    """Зоны площадки с базовой и текущей ценой."""
+    stadium, theatre, vd = _venue_mods()
+    over = vd.prices(db(), vid)
+    if vid == "theatre":
+        base = {z: v["price"] for z, v in theatre.ZONES.items()}
+    else:
+        base = {}
+        for sc in stadium.STADIUMS[vid]["sectors"]:
+            base.setdefault(sc["kind"], sc["price"])
+        if vid in stadium.CONCERT:
+            base["fan"] = stadium.CONCERT[vid]["fan_price"]
+    return [{"kind": k, "base": v, "price": over.get(k, v)} for k, v in base.items()]
+
+
+def _sold(eid):
+    table, col = ("theatre_tickets", "show_id") if eid.startswith("t") else ("stadium_tickets", "match_id")
+    return db().execute(f"SELECT COUNT(*) FROM {table} WHERE {col} = ?", (eid,)).fetchone()[0]
+
+
+def _venue_events(vid):
+    stadium, theatre, vd = _venue_mods()
+    today = now().date()
+    hidden = vd.hidden_ids(db())
+    if vid == "theatre":
+        evs = [{"id": x["id"], "date": x["date"], "time": x["time"], "type": "play", "title": x["play"]["title"],
+                "custom": bool(x.get("custom"))} for x in theatre.shows(today, include_hidden=True)]
+    else:
+        evs = []
+        for m in stadium.matches(today, vid, include_hidden=True) + stadium.concerts(today, vid, include_hidden=True):
+            title = m["title"] if m.get("type") == "concert" else {"kk": f"{m['home']} — {m['away']}", "ru": f"{m['home']} — {m['away']}"}
+            evs.append({"id": m["id"], "date": m["date"], "time": m["time"], "type": m.get("type", "match"), "title": title,
+                        "custom": bool(m.get("custom"))})
+    for e in evs:
+        e["hidden"] = e["id"] in hidden
+        e["sold"] = _sold(e["id"])
+    return sorted(evs, key=lambda e: (e["date"], e["time"]))
+
+
+@bp.get("/venues")
+@admin_required
+def venues_list():
+    stadium, theatre, _vd = _venue_mods()
+    out = []
+    for vid in VENUES:
+        name = theatre.THEATRE["name"] if vid == "theatre" else stadium.STADIUMS[vid]["info"]["name"]
+        types = ["play"] if vid == "theatre" else (["match", "concert"] if vid in stadium.CONCERT else ["match"])
+        out.append({"id": vid, "name": name, "types": types, "kinds": _venue_kinds(vid), "events": _venue_events(vid)})
+    plays = [{"id": p["id"], "title": p["title"]} for p in theatre.PLAYS]
+    return jsonify(venues=out, plays=plays)
+
+
+@bp.post("/venues/<vid>/events")
+@admin_required
+def venue_add_event(vid):
+    stadium, theatre, _vd = _venue_mods()
+    if vid not in VENUES:
+        return err("not_found", 404)
+    d = _body()
+    kind = d.get("type")
+    try:
+        day = date.fromisoformat(str(d.get("date", "")))
+    except ValueError:
+        return err("bad_date")
+    t = str(d.get("time", ""))
+    if not TIME_RE.match(t):
+        return err("bad_time")
+    if day < now().date() or day > now().date() + timedelta(days=365):
+        return err("bad_date")
+    row = {"home": None, "away": None, "title_kk": None, "title_ru": None, "play_id": None}
+    if vid == "theatre":
+        if kind != "play" or d.get("play_id") not in theatre.PLAYS_BY_ID:
+            return err("bad_event")
+        row["play_id"] = d["play_id"]
+        eid = f"t{day:%Y%m%d}-{t.replace(':', '')}"
+        exists = any(x["id"] == eid for x in theatre.shows(now().date(), include_hidden=True))
+    else:
+        if kind == "match":
+            row["home"] = str(d.get("home", "")).strip()[:40]
+            row["away"] = str(d.get("away", "")).strip()[:40]
+            row["title_kk"] = (str(d.get("title_kk", "")).strip() or None) and str(d["title_kk"]).strip()[:60]
+            row["title_ru"] = (str(d.get("title_ru", "")).strip() or None) and str(d["title_ru"]).strip()[:60]
+            if not row["home"] or not row["away"]:
+                return err("bad_event")
+            prefix = stadium.STADIUMS[vid]["info"]["prefix"]
+        elif kind == "concert" and vid in stadium.CONCERT:
+            row["title_kk"] = str(d.get("title_kk", "")).strip()[:60]
+            row["title_ru"] = str(d.get("title_ru", "")).strip()[:60] or row["title_kk"]
+            if not row["title_kk"]:
+                return err("bad_event")
+            prefix = stadium.CONCERT[vid]["prefix"]
+        else:
+            return err("bad_event")
+        eid = f"{prefix}{day:%Y%m%d}-{t.replace(':', '')}"
+        exists = any(m["id"] == eid for m in stadium.matches(now().date(), vid, True) + stadium.concerts(now().date(), vid, True))
+    if exists:
+        return err("event_exists", 409)
+    conn = db()
+    with conn:
+        conn.execute("INSERT INTO venue_events (id, venue, type, day, time, home, away, title_kk, title_ru, play_id, created_at) "
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     (eid, vid, kind, day.isoformat(), t, row["home"], row["away"], row["title_kk"], row["title_ru"], row["play_id"],
+                      now().isoformat(timespec="seconds")))
+    return jsonify(id=eid, events=_venue_events(vid)), 201
+
+
+@bp.delete("/venues/events/<eid>")
+@admin_required
+def venue_remove_event(eid):
+    """Своё событие удаляется, демо-событие скрывается. С проданными билетами — нельзя."""
+    if _sold(eid):
+        return err("has_tickets", 409)
+    conn = db()
+    with conn:
+        if conn.execute("SELECT 1 FROM venue_events WHERE id = ?", (eid,)).fetchone():
+            conn.execute("DELETE FROM venue_events WHERE id = ?", (eid,))
+        else:
+            conn.execute("INSERT OR IGNORE INTO venue_hidden (event_id) VALUES (?)", (eid,))
+    return jsonify(ok=True)
+
+
+@bp.post("/venues/events/<eid>/restore")
+@admin_required
+def venue_restore_event(eid):
+    conn = db()
+    with conn:
+        conn.execute("DELETE FROM venue_hidden WHERE event_id = ?", (eid,))
+    return jsonify(ok=True)
+
+
+@bp.put("/venues/<vid>/prices")
+@admin_required
+def venue_prices(vid):
+    if vid not in VENUES:
+        return err("not_found", 404)
+    d = _body().get("prices") or {}
+    kinds = {k["kind"]: k["base"] for k in _venue_kinds(vid)}
+    try:
+        vals = {k: int(v) for k, v in d.items() if k in kinds}
+    except (TypeError, ValueError):
+        return err("bad_price")
+    if any(not 0 <= v <= 500000 for v in vals.values()):
+        return err("bad_price")
+    conn = db()
+    with conn:
+        for k, v in vals.items():
+            if v == kinds[k]:
+                conn.execute("DELETE FROM venue_prices WHERE venue = ? AND kind = ?", (vid, k))
+            else:
+                conn.execute("DELETE FROM venue_prices WHERE venue = ? AND kind = ?", (vid, k))
+                conn.execute("INSERT INTO venue_prices (venue, kind, price) VALUES (?, ?, ?)", (vid, k, v))
+    return jsonify(kinds=_venue_kinds(vid))
