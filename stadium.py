@@ -472,6 +472,8 @@ def my_tickets():
                    next((k for k, v in CONCERT.items() if v["prefix"] == g["match_id"][:1]), "kaisar"))
         g["stadium"] = STADIUMS[sid]["info"]["name"]
         g["gate"] = gate_for(sid, g["sector"])
+        import checkin
+        g["checked_at"] = checkin.checked_at(_d.db(), g["code"])
     return jsonify(tickets=list(groups.values()))
 
 

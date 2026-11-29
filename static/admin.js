@@ -5,7 +5,7 @@
 
   const TX = {
     kk: {
-      title: 'Админ-панель', city: 'Қала', tab_venues: 'Алаңдар', tab_staff: 'Бақылаушылар', st_title: 'Кіреберіс бақылаушылары', st_how: 'Бақылаушының email-ін қосыңыз. Ол сайтта осы email-мен өзі тіркеліп (құпиясөзді өзі ойлап табады), «Бақылау» бөліміне кіреді — QR сканерге ғана рұқсат беріледі, админ-панельге емес.', st_status: 'Күйі', st_added: 'Қосылған', st_ready: 'Тіркелген, жұмыс істей алады', st_wait: 'Әлі тіркелмеген', st_none: 'Бақылаушылар жоқ', st_add: 'Бақылаушы қосу', st_email: 'Бақылаушының email-і', st_added_ok: 'Бақылаушы қосылды', e_bad_email: 'Email қате', venue: 'Алаң', v_events: 'Оқиғалар', v_title: 'Атауы', v_type: 'Түрі', v_own: 'өзіңіздікі', v_hidden: 'Жасырылған', v_on_sale: 'Сатылымда', v_restore: 'Қайтару', v_delete: 'Өшіру', v_hide: 'Жасыру', v_add: 'Оқиға қосу', v_add_btn: 'Қосу', v_home: 'Үй командасы', v_away: 'Қонақ команда', v_base: 'бастапқы', v_done: 'Дайын', v_added: 'Оқиға қосылды', v_prices_saved: 'Бағалар сақталды', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: '1–5 қатар', z_parter: '6–10 қатар', z_amfi: '11–16 қатар', z_amfi_back: '17–22 қатар', e_has_tickets: 'Билеттер сатылған — өшіруге болмайды', e_event_exists: 'Бұл уақытта оқиға бар', e_bad_event: 'Өрістерді толтырыңыз', e_bad_date: 'Күн қате', e_bad_time: 'Уақыт қате', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
+      title: 'Админ-панель', city: 'Қала', tab_team: 'Команда', tab_vstats: 'Алаң статистикасы', r_owner: 'Басшы', r_admin: 'Админ', r_controller: 'Бақылаушы', tm_title: 'Алаң командасы', tm_how: 'Админ тек өз алаңын басқарады: оқиғалар, бағалар, сеанстар және статистика. Бақылаушы кіреберісте тек өз алаңының билеттерін сканерлейді. Жаңа аккаунтқа уақытша құпиясөз беріледі — оны қызметкерге беріңіз, ол профилінде өзгертеді.', tm_add: 'Қызметкер қосу', tm_name: 'Аты-жөні', tm_role: 'Рөлі', tm_create: 'Аккаунт жасау', tm_list: 'Қызметкерлер', tm_none: 'Әзірге қызметкерлер жоқ', tm_all: 'Барлық алаңдар', tm_reset: 'Жаңа құпиясөз', tm_remove: 'Командадан шығару', tm_confirm: '{e} командадан шығарылсын ба? Аккаунт қарапайым сатып алушы болып қалады.', tm_pass_title: 'Уақытша құпиясөз — қазір көшіріп алыңыз, ол қайта көрсетілмейді', tm_login: 'Кіру', tm_password: 'Құпиясөз', tm_copy: 'Көшіру', tm_copied: 'Көшірілді', tm_pass_note: 'Қызметкер {u} мекенжайында кіріп, Профиль → «Құпиясөзді өзгерту» арқылы өзінікін қояды.', tm_existing: 'Бұл email-мен аккаунт бар еді — ол командаға қосылды, құпиясөзі өзгерген жоқ.', tm_saved: 'Сақталды', tm_wait: 'Тіркелмеген', vs_orders: 'Тапсырыстар', vs_checked: 'Бүгін кірді', vs_days: 'Соңғы 14 күн түсімі', vs_events: 'Оқиғалар бойынша', vs_event: 'Оқиға', e_bad_role: 'Рөлді таңдаңыз', e_bad_venue: 'Алаңды таңдаңыз', e_bad_name: 'Аты-жөнін жазыңыз (кемінде 2 әріп)', e_is_owner: 'Бұл — басшының email-і', e_forbidden: 'Бұл алаңға рұқсат жоқ', tab_venues: 'Алаңдар', tab_staff: 'Бақылаушылар', st_title: 'Кіреберіс бақылаушылары', st_how: 'Бақылаушының email-ін қосыңыз. Ол сайтта осы email-мен өзі тіркеліп (құпиясөзді өзі ойлап табады), «Бақылау» бөліміне кіреді — QR сканерге ғана рұқсат беріледі, админ-панельге емес.', st_status: 'Күйі', st_added: 'Қосылған', st_ready: 'Тіркелген, жұмыс істей алады', st_wait: 'Әлі тіркелмеген', st_none: 'Бақылаушылар жоқ', st_add: 'Бақылаушы қосу', st_email: 'Бақылаушының email-і', st_added_ok: 'Бақылаушы қосылды', e_bad_email: 'Email қате', venue: 'Алаң', v_events: 'Оқиғалар', v_title: 'Атауы', v_type: 'Түрі', v_own: 'өзіңіздікі', v_hidden: 'Жасырылған', v_on_sale: 'Сатылымда', v_restore: 'Қайтару', v_delete: 'Өшіру', v_hide: 'Жасыру', v_add: 'Оқиға қосу', v_add_btn: 'Қосу', v_home: 'Үй командасы', v_away: 'Қонақ команда', v_base: 'бастапқы', v_done: 'Дайын', v_added: 'Оқиға қосылды', v_prices_saved: 'Бағалар сақталды', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: '1–5 қатар', z_parter: '6–10 қатар', z_amfi: '11–16 қатар', z_amfi_back: '17–22 қатар', e_has_tickets: 'Билеттер сатылған — өшіруге болмайды', e_event_exists: 'Бұл уақытта оқиға бар', e_bad_event: 'Өрістерді толтырыңыз', e_bad_date: 'Күн қате', e_bad_time: 'Уақыт қате', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
       revenue: 'Барлық түсім', today: 'Бүгінгі түсім', tickets: 'Сатылған билет', bookings: 'Тапсырыстар',
       by_movie: 'Фильмдер бойынша', by_day: 'Күндер бойынша (30 күн)', recent: 'Соңғы сатылымдар', nothing: 'Әзірге сатылым жоқ',
       movie: 'Фильм', revenue_s: 'Түсім', day: 'Күн', code: 'Код', customer: 'Сатып алушы', show: 'Сеанс', seats: 'Орындар', sum: 'Сома', when: 'Уақыты',
@@ -27,10 +27,10 @@
       e_has_tickets: 'Билет сатылған сеансты болдыруға болмайды', e_bad_time: 'Уақыт қате (5 минутқа бөлінуі керек, болашақта)',
       e_bad_title: 'Атауын жазыңыз (орысша міндетті)', e_bad_genre: 'Жанрын жазыңыз', e_bad_about: 'Сипаттамасын жазыңыз', e_bad_trailer: 'YouTube сілтемесі қате',
       e_bad_poster_url: 'Постер сілтемесі https:// басталуы керек', e_bad_langs: 'Кемінде бір тіл таңдаңыз', e_bad_duration: 'Ұзақтығы 30–300 минут', e_bad_price: 'Баға қате',
-      db_note: 'Дерекқор: Render PostgreSQL. Тегін жоспар шамамен 26.12.2026 дейін — одан кейін ақылы жоспарға ауысу немесе дерекқорды көшіру керек.',
+      db_note: 'Дерекқор: Neon PostgreSQL (тегін, мерзімі шектелмеген). Ескі Render дерекқоры — резерв, шамамен 26.12.2026 дейін.',
     },
     ru: {
-      title: 'Админ-панель', city: 'Город', tab_venues: 'Площадки', tab_staff: 'Контролёры', st_title: 'Контролёры на входе', st_how: 'Добавьте email контролёра. Он сам регистрируется на сайте с этим email (пароль придумывает сам) и открывает раздел «Контроль» — у него будет доступ только к сканеру QR, не к админ-панели.', st_status: 'Статус', st_added: 'Добавлен', st_ready: 'Зарегистрирован, может работать', st_wait: 'Ещё не зарегистрировался', st_none: 'Контролёров пока нет', st_add: 'Добавить контролёра', st_email: 'Email контролёра', st_added_ok: 'Контролёр добавлен', e_bad_email: 'Неверный email', venue: 'Площадка', v_events: 'События', v_title: 'Название', v_type: 'Тип', v_own: 'своё', v_hidden: 'Скрыто', v_on_sale: 'В продаже', v_restore: 'Вернуть', v_delete: 'Удалить', v_hide: 'Скрыть', v_add: 'Добавить событие', v_add_btn: 'Добавить', v_home: 'Хозяева', v_away: 'Гости', v_base: 'базовая', v_done: 'Готово', v_added: 'Событие добавлено', v_prices_saved: 'Цены сохранены', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: 'ряды 1–5', z_parter: 'ряды 6–10', z_amfi: 'ряды 11–16', z_amfi_back: 'ряды 17–22', e_has_tickets: 'Есть проданные билеты — удалить нельзя', e_event_exists: 'На это время уже есть событие', e_bad_event: 'Заполните поля', e_bad_date: 'Неверная дата', e_bad_time: 'Неверное время', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
+      title: 'Админ-панель', city: 'Город', tab_team: 'Команда', tab_vstats: 'Статистика площадки', r_owner: 'Руководитель', r_admin: 'Админ', r_controller: 'Контролёр', tm_title: 'Команда площадок', tm_how: 'Админ управляет только своей площадкой: события, цены, сеансы и статистика. Контролёр на входе сканирует только билеты своей площадки. Новому аккаунту выдаётся временный пароль — передайте его сотруднику, он сменит его в профиле.', tm_add: 'Добавить сотрудника', tm_name: 'Имя и фамилия', tm_role: 'Роль', tm_create: 'Создать аккаунт', tm_list: 'Сотрудники', tm_none: 'Сотрудников пока нет', tm_all: 'Все площадки', tm_reset: 'Новый пароль', tm_remove: 'Убрать из команды', tm_confirm: 'Убрать {e} из команды? Аккаунт останется обычным покупателем.', tm_pass_title: 'Временный пароль — скопируйте сейчас, больше он не покажется', tm_login: 'Логин', tm_password: 'Пароль', tm_copy: 'Копировать', tm_copied: 'Скопировано', tm_pass_note: 'Сотрудник входит на {u} и в Профиле → «Сменить пароль» ставит свой.', tm_existing: 'Аккаунт с таким email уже был — он добавлен в команду, пароль не менялся.', tm_saved: 'Сохранено', tm_wait: 'Не зарегистрирован', vs_orders: 'Заказы', vs_checked: 'Прошли сегодня', vs_days: 'Выручка за 14 дней', vs_events: 'По событиям', vs_event: 'Событие', e_bad_role: 'Выберите роль', e_bad_venue: 'Выберите площадку', e_bad_name: 'Укажите имя (минимум 2 буквы)', e_is_owner: 'Это email руководителя', e_forbidden: 'Нет доступа к этой площадке', tab_venues: 'Площадки', tab_staff: 'Контролёры', st_title: 'Контролёры на входе', st_how: 'Добавьте email контролёра. Он сам регистрируется на сайте с этим email (пароль придумывает сам) и открывает раздел «Контроль» — у него будет доступ только к сканеру QR, не к админ-панели.', st_status: 'Статус', st_added: 'Добавлен', st_ready: 'Зарегистрирован, может работать', st_wait: 'Ещё не зарегистрировался', st_none: 'Контролёров пока нет', st_add: 'Добавить контролёра', st_email: 'Email контролёра', st_added_ok: 'Контролёр добавлен', e_bad_email: 'Неверный email', venue: 'Площадка', v_events: 'События', v_title: 'Название', v_type: 'Тип', v_own: 'своё', v_hidden: 'Скрыто', v_on_sale: 'В продаже', v_restore: 'Вернуть', v_delete: 'Удалить', v_hide: 'Скрыть', v_add: 'Добавить событие', v_add_btn: 'Добавить', v_home: 'Хозяева', v_away: 'Гости', v_base: 'базовая', v_done: 'Готово', v_added: 'Событие добавлено', v_prices_saved: 'Цены сохранены', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: 'ряды 1–5', z_parter: 'ряды 6–10', z_amfi: 'ряды 11–16', z_amfi_back: 'ряды 17–22', e_has_tickets: 'Есть проданные билеты — удалить нельзя', e_event_exists: 'На это время уже есть событие', e_bad_event: 'Заполните поля', e_bad_date: 'Неверная дата', e_bad_time: 'Неверное время', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
       revenue: 'Выручка всего', today: 'Выручка сегодня', tickets: 'Продано билетов', bookings: 'Заказов',
       by_movie: 'По фильмам', by_day: 'По дням (30 дней)', recent: 'Последние продажи', nothing: 'Продаж пока нет',
       movie: 'Фильм', revenue_s: 'Выручка', day: 'День', code: 'Код', customer: 'Покупатель', show: 'Сеанс', seats: 'Места', sum: 'Сумма', when: 'Когда',
@@ -52,7 +52,7 @@
       e_has_tickets: 'Нельзя отменить сеанс, на который проданы билеты', e_bad_time: 'Неверное время (кратно 5 минутам и в будущем)',
       e_bad_title: 'Укажите название (на русском обязательно)', e_bad_genre: 'Укажите жанр', e_bad_about: 'Укажите описание', e_bad_trailer: 'Неверная ссылка YouTube',
       e_bad_poster_url: 'Ссылка на постер должна начинаться с https://', e_bad_langs: 'Выберите хотя бы один язык', e_bad_duration: 'Длительность 30–300 минут', e_bad_price: 'Неверная цена',
-      db_note: 'База данных: Render PostgreSQL. Бесплатный план — примерно до 26.12.2026, затем нужен платный план или перенос базы.',
+      db_note: 'База данных: Neon PostgreSQL (бесплатно, без срока). Старая база Render — резервная копия, примерно до 26.12.2026.',
     },
   };
   const a = (key, vars = {}) => {
@@ -72,13 +72,20 @@
   let showCity = null;
 
   window.AdminPage = async function AdminPage(page) {
-    const { esc } = K();
+    const { esc, L, S } = K();
+    const u = S.user;
+    const owner = u.role === 'owner' || u.is_admin;
+    // руководитель видит всё; админ площадки — статистику и управление только своей площадкой
+    const tabs = owner ? ['stats', 'vstats', 'movies', 'shows', 'prices', 'venues', 'team']
+      : ['vstats', u.venue_kind === 'cinema' ? 'shows' : 'venues'];
+    if (!tabs.includes(tab)) tab = tabs[0];
     page.className = 'wide admin';
     page.innerHTML = `
-      <h1>${a('title')}</h1>
-      <p class="note admin-note">${a('db_note')}</p>
+      <h1>${a('title')}${owner ? '' : ` · <span class="a-venue">${esc(L(u.venue_name))}</span>`}</h1>
+      <p class="a-role"><span class="pill pill-on">${a(owner ? 'r_owner' : 'r_admin')}</span></p>
+      ${owner ? `<p class="note admin-note">${a('db_note')}</p>` : ''}
       <div class="tabs" role="tablist">
-        ${['stats', 'movies', 'shows', 'prices', 'venues', 'staff'].map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
+        ${tabs.map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
       </div>
       <div id="aBody"><div class="skeleton"></div></div>`;
     page.querySelectorAll('[data-atab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.atab; AdminPage(page); }));
@@ -89,7 +96,8 @@
       else if (tab === 'movies') await renderMovies(body, ok);
       else if (tab === 'shows') await renderShows(body, ok);
       else if (tab === 'venues') await renderVenues(body, ok);
-      else if (tab === 'staff') await renderStaff(body, ok);
+      else if (tab === 'team') await renderTeam(body, ok);
+      else if (tab === 'vstats') await renderVStats(body, ok);
       else await renderPrices(body, ok);
     } catch (e) {
       if (ok()) body.innerHTML = `<p class="empty">${esc(aerr(e))}</p>`;
@@ -163,7 +171,100 @@
   }
 
 
-  // ---------- Контролёры ----------
+
+  // ---------- Команда: руководитель создаёт админов и контролёров площадок ----------
+  let lastPass = null;
+  async function renderTeam(body, ok) {
+    const { api, esc, L, toast, S } = K();
+    const { team, venues } = await api('/team');
+    if (!ok()) return;
+    const cityName = (id) => L((S.cat.cities.find((c) => c.id === id) || {}).name) || id;
+    const cities = [...new Set(venues.map((v) => v.city))];
+    const vOpts = (sel) => (sel === '*' ? `<option value="*" selected>${a('tm_all')}</option>` : '')
+      + cities.map((c) => `<optgroup label="${esc(cityName(c))}">${venues.filter((v) => v.city === c).map((v) => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(L(v.name))}</option>`).join('')}</optgroup>`).join('');
+    const rOpts = (sel) => ['admin', 'controller'].map((r) => `<option value="${r}" ${r === sel ? 'selected' : ''}>${a('r_' + r)}</option>`).join('');
+    const login = `${location.origin}/#/login`;
+    body.innerHTML = `
+      <section class="card"><h3>👥 ${a('tm_title')}</h3><p class="muted small">${a('tm_how')}</p></section>
+      ${lastPass ? `<section class="card tm-pass" role="status"><b>🔑 ${a('tm_pass_title')}</b>
+        <p>${a('tm_login')}: <code>${esc(lastPass.email)}</code></p>
+        <p>${a('tm_password')}: <code class="tm-pw">${esc(lastPass.password)}</code> <button class="btn btn-ghost-b btn-sm" id="tmCopy">${a('tm_copy')}</button></p>
+        <p class="muted small">${a('tm_pass_note', { u: esc(login) })}</p></section>` : ''}
+      <form class="card aform" id="tmAdd" novalidate autocomplete="off"><h3>${a('tm_add')}</h3>
+        <div class="pgrid">
+          <label class="field"><span>${a('tm_name')}</span><input name="name" maxlength="60" autocomplete="off"></label>
+          <label class="field"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="off" required></label>
+          <label class="field"><span>${a('tm_role')}</span><select name="role">${rOpts('controller')}</select></label>
+          <label class="field"><span>${a('venue')}</span><select name="venue">${vOpts(venues[0].id)}</select></label>
+        </div>
+        <p class="form-err" role="alert"></p><button class="btn btn-green" type="submit">${a('tm_create')}</button></form>
+      <section class="card"><h3>${a('tm_list')} · ${team.length}</h3>
+        ${team.length ? `<div class="tscroll"><table class="atable tm-t"><thead><tr><th>${a('tm_name')}</th><th>${a('tm_role')}</th><th>${a('venue')}</th><th></th></tr></thead><tbody>
+        ${team.map((x) => `<tr><td><b>${esc(x.name || '—')}</b><br><small class="muted">${esc(x.email)}${x.registered ? '' : ' · ⏳ ' + a('tm_wait')}</small></td>
+          <td><select data-role="${esc(x.email)}">${rOpts(x.role)}</select></td>
+          <td><select data-venue="${esc(x.email)}">${vOpts(x.venue)}</select></td>
+          <td class="acts">${x.registered ? `<button class="btn btn-ghost-b btn-sm" data-reset="${esc(x.email)}">${a('tm_reset')}</button>` : ''}
+            <button class="btn btn-ghost-b btn-sm" data-rm="${esc(x.email)}">${a('tm_remove')}</button></td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="empty">${a('tm_none')}</p>`}</section>`;
+    lastPass = null;
+    const rerender = () => renderTeam(body, ok);
+    const cp = body.querySelector('#tmCopy');
+    if (cp) cp.addEventListener('click', () => { navigator.clipboard.writeText(body.querySelector('.tm-pw').textContent).then(() => toast(a('tm_copied'))).catch(() => {}); });
+    body.querySelector('#tmAdd').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const r = await api('/team', { method: 'POST', body: { name: f.name.value, email: f.email.value, role: f.role.value, venue: f.venue.value } });
+        if (r.password) lastPass = { email: f.email.value.trim().toLowerCase(), password: r.password };
+        else toast(a('tm_existing'));
+        rerender();
+      } catch (err) { f.querySelector('.form-err').textContent = aerr(err); }
+    });
+    const upd = async (email, patch) => {
+      try { await api(`/team/${encodeURIComponent(email)}`, { method: 'PATCH', body: patch }); toast(a('tm_saved')); } catch (err) { toast(aerr(err)); rerender(); }
+    };
+    body.querySelectorAll('[data-role]').forEach((s) => s.addEventListener('change', () => upd(s.dataset.role, { role: s.value })));
+    body.querySelectorAll('[data-venue]').forEach((s) => s.addEventListener('change', () => upd(s.dataset.venue, { venue: s.value })));
+    body.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', async () => {
+      try { const r = await api(`/team/${encodeURIComponent(b.dataset.reset)}/reset`, { method: 'POST', body: {} }); lastPass = { email: b.dataset.reset, password: r.password }; rerender(); } catch (err) { toast(aerr(err)); }
+    }));
+    body.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm(a('tm_confirm', { e: b.dataset.rm }))) return;
+      try { await api(`/team/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE', body: {} }); toast(a('v_done')); rerender(); } catch (err) { toast(aerr(err)); }
+    }));
+  }
+
+  // ---------- Статистика одной площадки ----------
+  let vstatVenue = null;
+  async function renderVStats(body, ok) {
+    const { api, money, esc, L, fmtDay } = K();
+    const s = await api('/admin/venue-stats' + (vstatVenue ? `?venue=${encodeURIComponent(vstatVenue)}` : ''));
+    if (!ok()) return;
+    vstatVenue = s.venue;
+    const tile = (label, val) => `<div class="kpi"><span>${esc(label)}</span><b>${val}</b></div>`;
+    // последние 14 дней, включая дни без продаж
+    const byDay = Object.fromEntries(s.by_day.map((d) => [d.day, d]));
+    const days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() + 5 * 3600e3 - (13 - i) * 864e5).toISOString().slice(0, 10))
+      .map((d) => byDay[d] || { day: d, revenue: 0, tickets: 0 });
+    const max = Math.max(1, ...days.map((d) => d.revenue));
+    body.innerHTML = `
+      ${s.venues.length > 1 ? `<div class="arow aform"><label class="field"><span>${a('venue')}</span><select id="vsSel">${s.venues.map((v) => `<option value="${v.id}" ${v.id === s.venue ? 'selected' : ''}>${esc(L(v.name))}</option>`).join('')}</select></label></div>`
+        : `<h2 class="vs-name">${esc(L(s.venue_name))}</h2>`}
+      <div class="kpis vs-kpis">${tile(a('revenue'), money(s.revenue))}${tile(a('today'), money(s.today_revenue))}${tile(a('tickets'), s.tickets)}${tile(a('vs_orders'), s.orders)}${tile(a('vs_checked'), s.checked_today)}</div>
+      <section class="card"><h3>${a('vs_days')}</h3><div class="vs-bars">${days.map((d) => `<div class="vs-bar" title="${fmtDay(d.day)} · ${money(d.revenue)} · ${d.tickets}">
+        <i style="height:${Math.max(d.revenue ? 4 : 1, Math.round(d.revenue / max * 100))}%"></i><small>${d.day.slice(8)}</small></div>`).join('')}</div></section>
+      <section class="card"><h3>${a('vs_events')}</h3>${s.events.length ? `<div class="tscroll"><table class="atable"><thead><tr><th>${a('day')}</th><th>${a('vs_event')}</th><th class="num">${a('tickets')}</th><th class="num">${a('revenue_s')}</th></tr></thead><tbody>
+        ${s.events.map((e) => `<tr><td>${e.date ? fmtDay(e.date) : '—'} ${esc(e.time || '')}</td><td>${esc(L(e.title))}${e.extra ? ` <small class="muted">${esc(e.extra)}</small>` : ''}</td><td class="num">${e.tickets}</td><td class="num">${money(e.revenue)}</td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="muted">${a('nothing')}</p>`}</section>
+      <section class="card"><h3>${a('recent')}</h3>${s.recent.length ? `<div class="tscroll"><table class="atable"><thead><tr><th>${a('code')}</th><th>${a('when')}</th><th>${a('customer')}</th><th>${a('vs_event')}</th><th class="num">${a('seats')}</th><th class="num">${a('sum')}</th></tr></thead><tbody>
+        ${s.recent.map((o) => `<tr><td><code>${esc(o.code)}</code></td><td>${esc(o.created_at.slice(5, 16).replace('T', ' '))}</td><td>${esc(o.customer)}</td>
+          <td>${esc(L(o.title))}${o.date ? ` <small class="muted">${fmtDay(o.date)}</small>` : ''}</td><td class="num">${o.seats}</td><td class="num">${money(o.total)}</td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="muted">${a('nothing')}</p>`}</section>`;
+    const sel = body.querySelector('#vsSel');
+    if (sel) sel.addEventListener('change', () => { vstatVenue = sel.value; renderVStats(body, ok); });
+  }
+
+  // ---------- Контролёры (старый список, заменён «Командой») ----------
   async function renderStaff(body, ok) {
     const { api, esc, toast, fmtDay } = K();
     const { staff } = await api('/admin/staff');
@@ -300,6 +401,8 @@
     const { api, esc, L, money, S, langLabel, toast } = K();
     if (!showDate) showDate = S.cat.days[0];
     if (!showCity) showCity = S.city || S.cat.default_city;
+    const lockedCity = S.user.role === 'admin' && S.user.venue_kind === 'cinema' ? S.user.venue.split(':')[1] : null;
+    if (lockedCity) showCity = lockedCity; // админ кинотеатра — только расписание своего ТРЦ
     const [{ shows }, { movies }] = await Promise.all([api(`/admin/shows?date=${showDate}&city=${showCity}`), api('/admin/movies')]);
     if (!ok()) return;
     const byId = Object.fromEntries(movies.map((m) => [m.id, m]));
@@ -308,7 +411,8 @@
     const active = movies.filter((m) => m.active);
     body.innerHTML = `
       <div class="frow toolbar">
-        <label class="field"><span>${a('city')}</span><select id="sCity">${S.cat.cities.map((c) => `<option value="${c.id}" ${c.id === showCity ? 'selected' : ''}>${esc(L(c.name))}</option>`).join('')}</select></label>
+        ${lockedCity ? `<label class="field"><span>${a('venue')}</span><input value="${esc(L(S.user.venue_name))}" disabled></label>`
+          : `<label class="field"><span>${a('city')}</span><select id="sCity">${S.cat.cities.map((c) => `<option value="${c.id}" ${c.id === showCity ? 'selected' : ''}>${esc(L(c.name))}</option>`).join('')}</select></label>`}
         <label class="field"><span>${a('date')}</span><input type="date" id="sDate" value="${showDate}"></label>
         <label class="field"><span>${a('hall')}</span><select id="sHall"><option value="">${a('all_halls')}</option>${Object.entries(halls).map(([k, h]) => `<option value="${k}" ${k === showHall ? 'selected' : ''}>${esc(h.name)} · ${h.format}</option>`).join('')}</select></label>
         ${showHall ? `<button class="btn btn-ghost-b btn-sm" id="clearHall">${a('clear_hall')}</button>` : ''}
@@ -339,7 +443,8 @@
         }).join('')}</tbody></table></div>` : `<p class="empty">${a('no_shows')}</p>`}`;
 
     const rerender = () => window.AdminPage(document.getElementById('page'));
-    body.querySelector('#sCity').addEventListener('change', (e) => { showCity = e.target.value; rerender(); });
+    const sc = body.querySelector('#sCity');
+    if (sc) sc.addEventListener('change', (e) => { showCity = e.target.value; rerender(); });
     body.querySelector('#sDate').addEventListener('change', (e) => { if (e.target.value) { showDate = e.target.value; rerender(); } });
     body.querySelector('#sHall').addEventListener('change', (e) => { showHall = e.target.value; rerender(); });
     const ch = body.querySelector('#clearHall');

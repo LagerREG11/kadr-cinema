@@ -337,7 +337,7 @@
     $$('[data-local]').forEach((a) => { a.hidden = !a.dataset.local.split(' ').includes(curCity); });
     document.body.classList.toggle('kids', !!S.kids);
     const an = $('#adminNav');
-    if (an) an.hidden = !(S.user && S.user.is_admin);
+    if (an) an.hidden = !(S.user && (S.user.is_admin || S.user.is_venue_admin));
     const sn = $('#staffNav');
     if (sn) sn.hidden = !(S.user && S.user.is_staff);
     const st = $('#staffTab');
@@ -1039,13 +1039,20 @@
   }
 
   // ---------- Билеты ----------
+  // отметка «Билет использован»: QR действует один раз, после прохода он погашен
+  function usedStamp(at) {
+    const kk = S.lang === 'kk';
+    return `<div class="t-used-stamp" role="status">⛔ ${kk ? 'БИЛЕТ ҚОЛДАНЫЛДЫ' : 'БИЛЕТ ИСПОЛЬЗОВАН'}<small>${kk ? 'Кірген уақыты' : 'Проход'}: ${fmtDay(at.slice(0, 10))}, ${esc(at.slice(11, 16))} · ${kk ? 'QR-код енді жарамсыз' : 'QR-код больше не действует'}</small></div>`;
+  }
+
   function ticketHtml(b, big) {
     const m = b.movie, s = b.show;
     const rows = b.seats.map((x) => {
       const { r, i } = seatParse(x.seat);
       return `<li><span>${t('row_seat', { r: r + 1, s: i + 1 })}</span><span class="muted">${t('t_' + x.ticket_type)}</span><b>${money(x.price)}</b></li>`;
     }).join('');
-    return `<div class="ticket ${big ? 'big' : ''}">
+    return `<div class="ticket ${big ? 'big' : ''}${b.checked_at ? ' t-used' : ''}">
+      ${b.checked_at ? usedStamp(b.checked_at) : ''}
       <div class="t-top">${poster(m, 'xs')}<div><h3>${esc(L(m.title))} <span class="age">${m.age}+</span></h3><p class="muted">${showLine(s)}</p></div></div>
       <ul class="t-seats">${rows}</ul>
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(b.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(b.total)}</b></div></div>
@@ -1053,7 +1060,7 @@
         ${b.bonus_used ? `<span>${t('bonus_line')}: −${money(b.bonus_used)}</span>` : ''}
         ${b.gift_used ? `<span>${t('gift_line')}: −${money(b.gift_used)}</span>` : ''}
         ${b.bonus_earned ? `<span class="earn">+${b.bonus_earned} ${t('bonus_word')}</span>` : ''}</div>` : ''}
-      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}${b.show && !b.show.past ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(b.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
+      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}${b.show && !b.show.past && !b.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(b.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
     </div>`;
   }
 
@@ -1089,12 +1096,13 @@
       line = `${fmtDay(x.show ? x.show.date : idDate(x.show_id))}${x.show ? ' · ' + x.show.time : ''} · ${esc(TH('title'))}`;
       seats = x.seats.map((p) => `<li><span>${TH('row')} ${p.split('-')[0]}, ${TH('seat')} ${p.split('-')[1]}</span></li>`).join('');
     }
-    return `<div class="ticket">
+    return `<div class="ticket${x.checked_at ? ' t-used' : ''}">
+      ${x.checked_at ? usedStamp(x.checked_at) : ''}
       <div class="t-top"><span class="t-ico">${ico}</span><div><h3>${title}</h3><p class="muted">${line}</p></div></div>
       <ul class="t-seats">${seats}</ul>
       ${x.gate && L(x.gate) ? `<p class="t-gate">🚪 ${esc(L(x.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(x.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(x.total)}</b></div></div>
-      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
+      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) && !x.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
     </div>`;
   }
 
@@ -1212,6 +1220,7 @@
 
   function pageProfile(page) {
     if (!S.user) { location.hash = '#/login'; return; }
+    const R = (kk, ru) => (S.lang === 'kk' ? kk : ru);
     const u = S.user;
     page.className = 'auth';
     page.innerHTML = `
@@ -1220,13 +1229,28 @@
         <h1>${esc(u.name)}</h1>
         <p class="muted">${esc(u.email)}${u.phone ? ' · ' + esc(u.phone) : ''}</p>
         <p class="muted small">${t('member_since', { d: fmtDay(u.created_at.slice(0, 10)) })}</p>
-        ${u.is_admin ? `<a class="btn btn-green btn-block" href="#/admin">${t('admin_panel')}</a>` : ''}
+        ${u.role ? `<p class="role-badge">${{ owner: R('Басшы', 'Руководитель'), admin: R('Алаң админі', 'Админ площадки'), controller: R('Бақылаушы', 'Контролёр') }[u.role]}${u.role !== 'owner' && u.venue_name ? ' · ' + esc(L(u.venue_name)) : ''}</p>` : ''}
+        ${u.is_admin || u.is_venue_admin ? `<a class="btn btn-green btn-block" href="#/admin">${t('admin_panel')}</a>` : ''}
+        ${u.is_staff ? `<a class="btn btn-white btn-block" href="#/check">🎫 ${R('Кіреберісті бақылау', 'Контроль на входе')}</a>` : ''}
         <a class="btn btn-white btn-block" href="#/tickets">${t('my_tickets')}</a>
         <button class="btn btn-ghost-b btn-block" id="logoutBtn">${t('logout')}</button>
       </div>
       <section class="card list-card bonus-card" id="bonusCard"><div class="skeleton small"></div></section>
       ${listBlock('favorites', t('favorites'), t('no_favorites'))}
-      ${listBlock('reminders', t('reminders'), t('no_reminders'))}`;
+      ${listBlock('reminders', t('reminders'), t('no_reminders'))}
+      <details class="card pw-card"><summary>🔒 ${R('Құпиясөзді өзгерту', 'Сменить пароль')}</summary>
+        <form id="pwForm" class="aform" novalidate>
+          <label class="field"><span>${R('Қазіргі құпиясөз', 'Текущий пароль')}</span><input name="old" type="password" autocomplete="current-password" required></label>
+          <label class="field"><span>${R('Жаңа құпиясөз (кемінде 8 таңба, әріп және сан)', 'Новый пароль (минимум 8 символов, буквы и цифры)')}</span><input name="new" type="password" autocomplete="new-password" required></label>
+          <p class="form-err" role="alert"></p><button class="btn btn-green" type="submit">${R('Сақтау', 'Сохранить')}</button></form></details>`;
+    $('#pwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await api('/password', { method: 'POST', body: { old: f.old.value, new: f.new.value } });
+        f.reset(); f.querySelector('.form-err').textContent = ''; toast(R('Құпиясөз өзгертілді', 'Пароль изменён'));
+      } catch (err) { f.querySelector('.form-err').textContent = errMsg(err); }
+    });
     loadBonusCard();
     $('#logoutBtn').addEventListener('click', async () => {
       await api('/logout', { method: 'POST', body: {} }).catch(() => {});
@@ -1419,7 +1443,7 @@
     [/^\/gift\/((?:KADR|3DTK)-[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/, pageGiftView],
     [/^\/admin$/, (p, q) => {
       if (!S.user) { location.hash = '#/login?next=admin'; return; }
-      if (!S.user.is_admin || !window.AdminPage) return notFound(p, t('err_forbidden'));
+      if (!(S.user.is_admin || S.user.is_venue_admin) || !window.AdminPage) return notFound(p, t('err_forbidden'));
       return window.AdminPage(p, q);
     }],
   ];

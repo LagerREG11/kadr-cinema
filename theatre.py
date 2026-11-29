@@ -202,6 +202,8 @@ def my_tickets():
     for g in groups.values():
         g["show"] = find_show(g["show_id"])
         g["gate"] = gate_for(g["seats"][0])
+        import checkin
+        g["checked_at"] = checkin.checked_at(_d.db(), g["code"])
     return jsonify(tickets=list(groups.values()))
 
 

@@ -11,6 +11,9 @@ from types import SimpleNamespace
 
 from flask import Blueprint, jsonify
 
+import dbconn
+import team
+
 bp = Blueprint("checkin", __name__, url_prefix="/api/checkin")
 _d = SimpleNamespace()
 
@@ -36,6 +39,12 @@ def setup(**deps):
 
 def init(conn):
     conn.executescript(SCHEMA)
+    # площадка прохода — для статистики по площадке
+    if dbconn.IS_PG:
+        conn.execute("ALTER TABLE checkins ADD COLUMN IF NOT EXISTS venue TEXT")
+    elif "venue" not in {r[1] for r in conn.execute("PRAGMA table_info(checkins)")}:
+        conn.execute("ALTER TABLE checkins ADD COLUMN venue TEXT")
+    conn.commit()
 
 
 def staff_emails() -> set:
@@ -49,10 +58,28 @@ def is_staff(row) -> bool:
     email = row["email"].lower()
     if _d.is_admin(row) or email in staff_emails():
         return True
+    if team.member(row):
+        return True
     try:
         return bool(_d.db().execute("SELECT 1 FROM staff WHERE email = ?", (email,)).fetchone())
     except Exception:
         return False
+
+
+def scope_of(row):
+    """Площадки, где пользователь проверяет билеты: None — все."""
+    if not row:
+        return []
+    if _d.is_admin(row) or row["email"].lower() in staff_emails():
+        return None
+    if team.member(row):
+        return team.check_venues(row)
+    try:
+        if _d.db().execute("SELECT 1 FROM staff WHERE email = ?", (row["email"].lower(),)).fetchone():
+            return None  # контролёр, добавленный до появления команды
+    except Exception:
+        pass
+    return []
 
 
 def parse_code(raw: str) -> str | None:
@@ -77,7 +104,7 @@ def find_ticket(code: str) -> dict | None:
         return {"kind": "cinema", "title": movie["title"] if movie else {"kk": "Кино", "ru": "Кино"},
                 "date": show["date"] if show else None, "time": show["starts_at"][11:16] if show else "",
                 "place": {"kk": f"Зал {show['hall']}", "ru": f"Зал {show['hall']}"} if show else None,
-                "seats": seats, "seat_kind": "cinema", "gate": None}
+                "seats": seats, "seat_kind": "cinema", "gate": None, "venue": "cinema:" + b["showtime_id"].split("-")[0]}
     rows = conn.execute("SELECT match_id, sector, seat FROM stadium_tickets WHERE code = ? ORDER BY id", (code,)).fetchall()
     if rows:
         mid = rows[0]["match_id"]
@@ -90,7 +117,7 @@ def find_ticket(code: str) -> dict | None:
             title = stadium.STADIUMS[sid]["info"]["name"]
         return {"kind": "stadium", "title": title, "date": m["date"] if m else f"{mid[1:5]}-{mid[5:7]}-{mid[7:9]}",
                 "time": m["time"] if m else "", "place": stadium.STADIUMS[sid]["info"]["name"], "sector": rows[0]["sector"],
-                "seats": [r["seat"] for r in rows], "seat_kind": "stadium", "gate": stadium.gate_for(sid, rows[0]["sector"])}
+                "seats": [r["seat"] for r in rows], "seat_kind": "stadium", "gate": stadium.gate_for(sid, rows[0]["sector"]), "venue": sid}
     rows = conn.execute("SELECT show_id, seat FROM theatre_tickets WHERE code = ? ORDER BY id", (code,)).fetchall()
     if rows:
         sid = rows[0]["show_id"]
@@ -98,7 +125,7 @@ def find_ticket(code: str) -> dict | None:
         return {"kind": "theatre", "title": s["play"]["title"] if s else theatre.THEATRE["name"],
                 "date": s["date"] if s else f"{sid[1:5]}-{sid[5:7]}-{sid[7:9]}", "time": s["time"] if s else "",
                 "place": theatre.THEATRE["name"], "seats": [r["seat"] for r in rows], "seat_kind": "theatre",
-                "gate": theatre.gate_for(rows[0]["seat"])}
+                "gate": theatre.gate_for(rows[0]["seat"]), "venue": "theatre"}
     return None
 
 
@@ -117,6 +144,9 @@ def check():
     if not t:
         return jsonify(status="invalid", code=code)
     t["code"] = code
+    t["venue_name"] = team.venue_name(t["venue"])
+    if not team.can(scope_of(user), t["venue"]):
+        return jsonify(status="other_venue", ticket=t)  # билет другой площадки — сюда не пускать
     today = _d.now().date().isoformat()
     conn = _d.db()
     used = conn.execute("SELECT checked_at FROM checkins WHERE code = ?", (code,)).fetchone()
@@ -127,7 +157,7 @@ def check():
     ts = _d.now().isoformat(timespec="seconds")
     try:
         with conn:
-            conn.execute("INSERT INTO checkins (code, kind, checked_at, checked_by) VALUES (?, ?, ?, ?)", (code, t["kind"], ts, user["id"]))
+            conn.execute("INSERT INTO checkins (code, kind, checked_at, checked_by, venue) VALUES (?, ?, ?, ?, ?)", (code, t["kind"], ts, user["id"], t["venue"]))
     except _d.IntegrityError:  # два контролёра отсканировали одновременно
         return jsonify(status="used", ticket=t, checked_at=ts)
     return jsonify(status="ok", ticket=t, checked_at=ts)
@@ -139,5 +169,20 @@ def stats():
     if not is_staff(user):
         return _d.err("forbidden", 403)
     today = _d.now().date().isoformat()
-    n = _d.db().execute("SELECT COUNT(*) FROM checkins WHERE checked_at LIKE ?", (today + "%",)).fetchone()[0]
-    return jsonify(today=n)
+    scope = scope_of(user)
+    if scope is None:
+        n = _d.db().execute("SELECT COUNT(*) FROM checkins WHERE checked_at LIKE ?", (today + "%",)).fetchone()[0]
+    else:
+        ph = ", ".join("?" * len(scope)) or "''"
+        n = _d.db().execute(f"SELECT COUNT(*) FROM checkins WHERE checked_at LIKE ? AND venue IN ({ph})", (today + "%", *scope)).fetchone()[0]
+    venue = None if scope is None else (scope[0] if scope else None)
+    return jsonify(today=n, venue=venue, venue_name=team.venue_name(venue) if venue else team.ALL)
+
+
+def checked_at(conn, code):
+    """Время прохода по билету (QR уже использован) или None."""
+    try:
+        r = conn.execute("SELECT checked_at FROM checkins WHERE code = ?", (code,)).fetchone()
+        return r["checked_at"] if r else None
+    except Exception:
+        return None

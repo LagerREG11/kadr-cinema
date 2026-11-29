@@ -10,10 +10,11 @@ from datetime import date, datetime, timedelta
 from functools import wraps
 from types import SimpleNamespace
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
 
 import catalog as C
 import store
+import team
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -55,6 +56,26 @@ def admin_required(fn):
             return err("forbidden", 403)
         return fn(*a, **kw)
     return wrapper
+
+
+def venue_admin_required(fn):
+    """Руководитель или админ площадки; g.scope — его площадки (None — все)."""
+    @wraps(fn)
+    def wrapper(*a, **kw):
+        user = _d.current_user()
+        if not user:
+            return err("auth_required", 401)
+        scope = team.admin_venues(user)
+        if scope == []:
+            return err("forbidden", 403)
+        g.scope = scope
+        return fn(*a, **kw)
+    return wrapper
+
+
+def _cinema_ok(city) -> bool:
+    """Админ кинотеатра работает только с расписанием своего ТРЦ."""
+    return team.can(g.scope, f"cinema:{city}")
 
 
 # ---------- Обзор: продажи и выручка ----------
@@ -158,7 +179,7 @@ def _clean_movie(d: dict) -> dict:
 
 
 @bp.get("/movies")
-@admin_required
+@venue_admin_required
 def list_movies():
     return jsonify(movies=store.movies(db(), include_inactive=True))
 
@@ -214,7 +235,7 @@ def _clean_prices(p: dict) -> dict:
 
 
 @bp.get("/shows")
-@admin_required
+@venue_admin_required
 def list_shows():
     try:
         day = _admin_day(request.args.get("date", now().date().isoformat()))
@@ -223,6 +244,8 @@ def list_shows():
     city = request.args.get("city", C.DEFAULT_CITY)
     if city not in C.LOCATION_IDS:
         return err("bad_city")
+    if not _cinema_ok(city):
+        return err("forbidden", 403)
     conn = db()
     shows = store.shows_for_day(conn, day, city, include_cancelled=True)
     for s in shows:
@@ -232,7 +255,7 @@ def list_shows():
 
 
 @bp.post("/shows")
-@admin_required
+@venue_admin_required
 def create_show():
     d = _body()
     conn = db()
@@ -241,6 +264,8 @@ def create_show():
         city = d.get("city") if d.get("city") in C.LOCATION_IDS else None
         if not city:
             raise ValueError("bad_city")
+        if not _cinema_ok(city):
+            return err("forbidden", 403)
         hh, mm = map(int, str(d.get("time", "")).split(":"))
         start = datetime.combine(day, datetime.min.time()).replace(hour=hh, minute=mm)
         if mm % 5:
@@ -268,12 +293,14 @@ def create_show():
 
 
 @bp.patch("/shows/<show_id>")
-@admin_required
+@venue_admin_required
 def update_show(show_id):
     conn = db()
     show = store.find_show(conn, show_id, include_cancelled=True)
     if not show:
         return err("not_found", 404)
+    if not _cinema_ok(show["city"]):
+        return err("forbidden", 403)
     d = _body()
     with conn:
         if "cancelled" in d:
@@ -297,7 +324,7 @@ def update_show(show_id):
 
 
 @bp.post("/shows/clear")
-@admin_required
+@venue_admin_required
 def clear_hall():
     """Отменить все будущие сеансы зала за день, на которые не продано ни одного билета."""
     d = _body()
@@ -311,6 +338,8 @@ def clear_hall():
             raise ValueError
     except (ValueError, TypeError):
         return err("bad_date")
+    if not _cinema_ok(city):
+        return err("forbidden", 403)
     conn = db()
     n = 0
     with conn:
@@ -408,12 +437,28 @@ def _venue_events(vid):
     return sorted(evs, key=lambda e: (e["date"], e["time"]))
 
 
+def event_venue(eid: str) -> str | None:
+    """Площадка события по его id: t… — театр, m/c/h/x/y… — стадионы и арена."""
+    stadium, _t, _vd = _venue_mods()
+    if eid.startswith("t"):
+        return "theatre"
+    for vid, s in stadium.STADIUMS.items():
+        if s["info"]["prefix"] == eid[:1]:
+            return vid
+    for vid, c in stadium.CONCERT.items():
+        if c["prefix"] == eid[:1]:
+            return vid
+    return None
+
+
 @bp.get("/venues")
-@admin_required
+@venue_admin_required
 def venues_list():
     stadium, theatre, _vd = _venue_mods()
     out = []
     for vid in VENUES:
+        if not team.can(g.scope, vid):
+            continue
         name = theatre.THEATRE["name"] if vid == "theatre" else stadium.STADIUMS[vid]["info"]["name"]
         types = ["play"] if vid == "theatre" else (["match", "concert"] if vid in stadium.CONCERT else ["match"])
         out.append({"id": vid, "name": name, "types": types, "kinds": _venue_kinds(vid), "events": _venue_events(vid)})
@@ -422,11 +467,13 @@ def venues_list():
 
 
 @bp.post("/venues/<vid>/events")
-@admin_required
+@venue_admin_required
 def venue_add_event(vid):
     stadium, theatre, _vd = _venue_mods()
     if vid not in VENUES:
         return err("not_found", 404)
+    if not team.can(g.scope, vid):
+        return err("forbidden", 403)
     d = _body()
     kind = d.get("type")
     try:
@@ -476,9 +523,11 @@ def venue_add_event(vid):
 
 
 @bp.delete("/venues/events/<eid>")
-@admin_required
+@venue_admin_required
 def venue_remove_event(eid):
     """Своё событие удаляется, демо-событие скрывается. С проданными билетами — нельзя."""
+    if not team.can(g.scope, event_venue(eid)):
+        return err("forbidden", 403)
     if _sold(eid):
         return err("has_tickets", 409)
     conn = db()
@@ -491,8 +540,10 @@ def venue_remove_event(eid):
 
 
 @bp.post("/venues/events/<eid>/restore")
-@admin_required
+@venue_admin_required
 def venue_restore_event(eid):
+    if not team.can(g.scope, event_venue(eid)):
+        return err("forbidden", 403)
     conn = db()
     with conn:
         conn.execute("DELETE FROM venue_hidden WHERE event_id = ?", (eid,))
@@ -500,10 +551,12 @@ def venue_restore_event(eid):
 
 
 @bp.put("/venues/<vid>/prices")
-@admin_required
+@venue_admin_required
 def venue_prices(vid):
     if vid not in VENUES:
         return err("not_found", 404)
+    if not team.can(g.scope, vid):
+        return err("forbidden", 403)
     d = _body().get("prices") or {}
     kinds = {k["kind"]: k["base"] for k in _venue_kinds(vid)}
     try:
@@ -559,3 +612,90 @@ def staff_remove(email):
     with conn:
         conn.execute("DELETE FROM staff WHERE email = ?", (email.strip().lower(),))
     return jsonify(staff=_staff_list())
+
+
+# ---------- Статистика площадки (руководитель — любая, админ — только своя) ----------
+def _venue_sales(vid):
+    """Проданные места площадки: (код заказа, событие, цена, время, покупатель)."""
+    stadium, _t, _vd = _venue_mods()
+    conn = db()
+    v = team.VENUES[vid]
+    if v["kind"] == "cinema":
+        return conn.execute(
+            "SELECT b.code, bs.showtime_id AS eid, bs.price, b.created_at, u.name FROM booking_seats bs "
+            "JOIN bookings b ON b.id = bs.booking_id JOIN users u ON u.id = b.user_id WHERE bs.showtime_id LIKE ?",
+            (v["loc"] + "-%",)).fetchall()
+    if v["kind"] == "theatre":
+        return conn.execute("SELECT t.code, t.show_id AS eid, t.price, t.created_at, u.name FROM theatre_tickets t "
+                            "JOIN users u ON u.id = t.user_id").fetchall()
+    prefixes = [stadium.STADIUMS[vid]["info"]["prefix"]] + ([stadium.CONCERT[vid]["prefix"]] if vid in stadium.CONCERT else [])
+    ph = ", ".join("?" * len(prefixes))
+    return conn.execute(f"SELECT t.code, t.match_id AS eid, t.price, t.created_at, u.name FROM stadium_tickets t "
+                        f"JOIN users u ON u.id = t.user_id WHERE substr(t.match_id, 1, 1) IN ({ph})", prefixes).fetchall()
+
+
+def _event_info(vid, eid, conn):
+    """Название и дата события для таблиц статистики."""
+    stadium, theatre, _vd = _venue_mods()
+    kind = team.VENUES[vid]["kind"]
+    blank = {"title": {"kk": eid, "ru": eid}, "date": None, "time": ""}
+    if kind == "cinema":
+        show = store.find_show(conn, eid, include_cancelled=True)
+        if not show:
+            return blank
+        m = store.movie(conn, show["movie_id"])
+        return {"title": m["title"] if m else {"kk": "Кино", "ru": "Кино"}, "date": show["date"], "time": show["starts_at"][11:16],
+                "extra": f"Зал {show['hall']}"}
+    if kind == "theatre":
+        x = theatre.find_show(eid)
+        return {"title": x["play"]["title"], "date": x["date"], "time": x["time"]} if x else blank
+    m = stadium.find_match(eid)
+    if not m:
+        return blank
+    title = m["title"] if m.get("type") == "concert" else {"kk": f"{m['home']} — {m['away']}", "ru": f"{m['home']} — {m['away']}"}
+    return {"title": title, "date": m["date"], "time": m["time"]}
+
+
+@bp.get("/venue-stats")
+@venue_admin_required
+def venue_stats():
+    vid = request.args.get("venue") or (g.scope[0] if g.scope else "kaisar")
+    if vid not in team.VENUES:
+        return err("not_found", 404)
+    if not team.can(g.scope, vid):
+        return err("forbidden", 403)
+    conn = db()
+    rows = _venue_sales(vid)
+    today = now().date().isoformat()
+    since = (now().date() - timedelta(days=13)).isoformat()
+    by_event, by_day, orders = {}, {}, {}
+    for r in rows:
+        e = by_event.setdefault(r["eid"], {"id": r["eid"], "tickets": 0, "revenue": 0})
+        e["tickets"] += 1
+        e["revenue"] += r["price"]
+        d = r["created_at"][:10]
+        if d >= since:
+            by_day.setdefault(d, {"day": d, "revenue": 0, "tickets": 0})
+            by_day[d]["revenue"] += r["price"]
+            by_day[d]["tickets"] += 1
+        o = orders.setdefault(r["code"], {"code": r["code"], "eid": r["eid"], "seats": 0, "total": 0, "created_at": r["created_at"], "customer": r["name"]})
+        o["seats"] += 1
+        o["total"] += r["price"]
+    for e in by_event.values():
+        e.update(_event_info(vid, e["id"], conn))
+    events = sorted(by_event.values(), key=lambda e: (e.get("date") or "", e.get("time") or ""), reverse=True)[:40]
+    recent = sorted(orders.values(), key=lambda o: o["created_at"], reverse=True)[:20]
+    for o in recent:
+        o["title"] = by_event[o["eid"]]["title"]
+        o["date"] = by_event[o["eid"]].get("date")
+    checked = conn.execute("SELECT COUNT(*) FROM checkins WHERE venue = ? AND checked_at LIKE ?", (vid, today + "%")).fetchone()[0]
+    checked_all = conn.execute("SELECT COUNT(*) FROM checkins WHERE venue = ?", (vid,)).fetchone()[0]
+    venues = [{"id": k, "name": v["name"], "kind": v["kind"]} for k, v in team.VENUES.items() if team.can(g.scope, k)]
+    return jsonify(
+        venue=vid, venue_name=team.venue_name(vid), kind=team.VENUES[vid]["kind"], loc=team.VENUES[vid].get("loc"), venues=venues,
+        revenue=sum(r["price"] for r in rows), tickets=len(rows), orders=len(orders),
+        today_revenue=sum(r["price"] for r in rows if r["created_at"][:10] == today),
+        today_tickets=sum(1 for r in rows if r["created_at"][:10] == today),
+        checked_today=checked, checked_total=checked_all,
+        by_day=sorted(by_day.values(), key=lambda x: x["day"]), events=events, recent=recent,
+    )

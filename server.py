@@ -30,6 +30,7 @@ import stadium
 import theatre
 import venue_data
 import checkin
+import team
 import transfer
 import push
 import migrate
@@ -129,6 +130,7 @@ def init_db() -> None:
     theatre.init(conn)
     venue_data.init(conn)
     checkin.init(conn)
+    team.init(conn)
     transfer.init(conn)
     push.init(conn)
     migrate.run(conn)  # перенос из старой базы (MIGRATE_FROM_URL), если новая пустая
@@ -204,6 +206,8 @@ def user_json(row) -> dict | None:
     u = dict(row)
     u["is_admin"] = is_admin(row)
     u["is_staff"] = checkin.is_staff(row)
+    u.update(team.role_info(row))
+    u["is_venue_admin"] = u.get("role") == "admin"
     return u
 
 
@@ -285,6 +289,28 @@ def login():
     session.permanent = True
     session["uid"] = row["id"]
     return jsonify(user=user_json(current_user()))
+
+
+@app.post("/api/password")
+def change_password():
+    """Сменить пароль (сотрудник меняет временный пароль, выданный руководителем)."""
+    user = current_user()
+    if not user:
+        return err("auth_required", 401)
+    d = _body()
+    old, new = str(d.get("old", "")), str(d.get("new", ""))
+    row = db().execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+    key = f"pw|{user['id']}"
+    if _too_many_fails(key):
+        return err("too_many_attempts", 429)
+    if not check_password_hash(row["password_hash"], old):
+        _login_fails[key].append(time.time())
+        return err("bad_credentials", 401)
+    if len(new) < 8 or not re.search(r"[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]", new) or not re.search(r"\d", new):
+        return err("weak_password")
+    with db():
+        db().execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), user["id"]))
+    return jsonify(ok=True)
 
 
 @app.post("/api/logout")
@@ -428,6 +454,7 @@ def booking_json(row) -> dict:
         "seats": [dict(s) for s in seats],
         "show": _with_state(show) if show else None,
         "movie": store.movie(db(), show["movie_id"]) if show else None,
+        "checked_at": checkin.checked_at(db(), row["code"]),
     }
 
 
@@ -622,6 +649,8 @@ theatre.setup(db=db, now=now, err=err, body=_body, current_user=current_user, ch
 app.register_blueprint(theatre.bp)
 checkin.setup(db=db, now=now, err=err, body=_body, current_user=current_user, is_admin=is_admin, IntegrityError=dbconn.IntegrityError)
 app.register_blueprint(checkin.bp)
+team.setup(db=db, now=now, err=err, body=_body, current_user=current_user, is_admin=is_admin)
+app.register_blueprint(team.bp)
 transfer.setup(db=db, now=now, err=err, body=_body, current_user=current_user)
 app.register_blueprint(transfer.bp)
 push.setup(db=db, now=now, err=err, body=_body, current_user=current_user)

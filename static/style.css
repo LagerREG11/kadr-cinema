@@ -1158,3 +1158,39 @@ body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255,
 .ev-skel { background: linear-gradient(90deg, #18171b, #222127, #18171b); background-size: 200% 100%; animation: evskel 1.2s infinite; }
 @keyframes evskel { to { background-position: -200% 0; } }
 @media (max-width: 760px) { .ev-strip { grid-auto-columns: 72%; } .hub-sec-head h2 { font-size: 19px; } }
+
+/* роли: команда площадок, статистика площадки, сканер */
+.ck-other_venue { background: #3a1030; border: 2px solid #ff5ac8; }
+.ck-venue { font-weight: 700; color: var(--green); margin: -4px 0 4px; }
+.a-role { margin: -6px 0 12px; }
+.a-venue { color: var(--green); }
+.vs-name { margin: 0 0 12px; font-size: 20px; }
+.vs-kpis { grid-template-columns: repeat(5, 1fr); }
+.vs-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; align-items: end; height: 140px; padding-top: 8px; }
+.vs-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+.vs-bar i { display: block; width: 100%; max-width: 28px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #5fd38d, #2f8f58); }
+.vs-bar small { font-size: 11px; color: var(--muted); }
+.tm-pass { border: 2px solid var(--green); background: rgba(95, 211, 141, .08); }
+.tm-pass code { font-size: 16px; padding: 2px 8px; background: #0b0a0c; border-radius: 6px; user-select: all; }
+.tm-t select { min-width: 150px; background: var(--card-2); border: 1px solid #343238; border-radius: 10px; padding: 8px 10px; }
+.tm-t td.acts { white-space: nowrap; }
+@media (max-width: 760px) {
+  .tm-t thead { display: none; }
+  .tm-t, .tm-t tbody, .tm-t tr, .tm-t td { display: block; width: 100%; }
+  .tm-t tr { padding: 12px 0; border-bottom: 1px solid #2a2930; }
+  .tm-t td { border: 0; padding: 4px 0; }
+  .tm-t select { width: 100%; }
+  .tm-t td.acts { display: flex; gap: 8px; flex-wrap: wrap; white-space: normal; }
+}
+.role-badge { display: inline-block; margin: 2px auto 10px; padding: 6px 12px; border-radius: 999px; background: rgba(95, 211, 141, .12); color: var(--green); font-weight: 700; font-size: 13px; }
+.pw-card summary { cursor: pointer; font-weight: 700; }
+.pw-card form { margin-top: 12px; }
+@media (max-width: 760px) { .vs-kpis { grid-template-columns: 1fr 1fr; } .vs-bars { height: 110px; gap: 3px; } }
+/* выпадающие списки: варианты тёмные с белым текстом (иначе в Windows белый текст на белом) */
+select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
+
+/* погашенный билет: QR уже отсканирован на входе */
+.ticket.t-used { position: relative; }
+.t-used-stamp { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #3a1010; border: 2px solid #ff5a5a; color: #ffd6d6; font-weight: 800; letter-spacing: .02em; }
+.t-used-stamp small { font-weight: 500; letter-spacing: 0; color: #ffb3b3; }
+.t-used .t-qr [data-qr], .t-used .t-qr #qr { opacity: .15; filter: grayscale(1) blur(1px); pointer-events: none; }
