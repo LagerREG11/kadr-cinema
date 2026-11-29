@@ -11,8 +11,11 @@ services:
         value: 3.12.7
       - key: SECRET_KEY
         generateValue: true
-      # постоянная база: Render сам подставит адрес и пароль своей PostgreSQL (вручную ничего вставлять не нужно)
+      # постоянная база — Neon: строку подключения вставляют вручную в Render → Environment (в репозиторий не попадает)
       - key: DATABASE_URL
+        sync: false
+      # старая база Render: при первом запуске на пустой Neon сайт сам перенесёт из неё все данные (migrate.py)
+      - key: MIGRATE_FROM_URL
         fromDatabase:
           name: kadr-db
           property: connectionString

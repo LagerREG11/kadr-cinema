@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import mimetypes
 import os
 import re
@@ -31,6 +32,7 @@ import venue_data
 import checkin
 import transfer
 import push
+import migrate
 import posters
 import store
 
@@ -129,6 +131,7 @@ def init_db() -> None:
     checkin.init(conn)
     transfer.init(conn)
     push.init(conn)
+    migrate.run(conn)  # перенос из старой базы (MIGRATE_FROM_URL), если новая пустая
     conn.close()
 
 
@@ -218,7 +221,17 @@ def _body() -> dict:
 def health():
     """Служебная проверка: какая база подключена (без адресов и паролей)."""
     configured = bool(os.environ.get("DATABASE_URL", "").strip())
-    return jsonify(ok=True, db=dbconn.DB_KIND, database_url_set=configured)
+    url = dbconn.DATABASE_URL
+    provider = "neon" if "neon.tech" in url else "render" if ("render.com" in url or "@dpg-" in url) else ("other" if url else "local")
+    migrated = None
+    try:
+        row = db().execute("SELECT value FROM settings WHERE key = 'migrated_from'").fetchone()
+        if row:
+            m = json.loads(row["value"])
+            migrated = {"at": m.get("at"), "rows": sum(m.get("rows", {}).values()), "tables": len(m.get("rows", {}))}
+    except Exception:
+        pass
+    return jsonify(ok=True, db=dbconn.DB_KIND, database_url_set=configured, provider=provider, migrated=migrated)
 
 
 @app.get("/api/me")
