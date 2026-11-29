@@ -1091,3 +1091,34 @@ body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255,
 @media print { body::before, body::after { display: none; } }
 /* узкий телефон: в шапке не помещается значок поиска — поиск остаётся на главной */
 @media (max-width: 430px) { .search-btn { display: none; } }
+
+.t-gate { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: rgba(95, 211, 141, .1); color: #bff3d4; font-weight: 600; font-size: 14px; }
+
+/* контроль на входе */
+.ck-cam { position: relative; border-radius: 20px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; max-width: 520px; }
+.ck-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ck-frame { position: absolute; inset: 18% 22%; border: 3px solid rgba(95, 211, 141, .9); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); }
+.ck-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; margin: 0; font-size: 13px; color: #e6f7ec; }
+.ck-btns { display: flex; gap: 8px; margin: 12px 0; }
+.ck-result { border-radius: 20px; padding: 18px; margin: 12px 0; max-width: 520px; }
+.ck-result p { margin: 4px 0; }
+.ck-big { font-size: 26px; font-weight: 800; letter-spacing: .02em; margin-bottom: 8px; }
+.ck-ok { background: #14532d; border: 2px solid #5fd38d; }
+.ck-used { background: #5b1414; border: 2px solid #ff5a5a; }
+.ck-wrong_day { background: #4a3a0b; border: 2px solid #f2c230; }
+.ck-invalid { background: #3a1010; border: 2px solid #ff5a5a; }
+
+/* лучшие места и солнце */
+.best-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(95, 211, 141, .08); border: 1px solid rgba(95, 211, 141, .2); }
+.best-panel > span { margin-right: 4px; font-weight: 600; font-size: 14px; }
+.best-panel .chip { min-width: 34px; }
+.best-mode { background: var(--card-2); color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font: inherit; font-size: 13px; }
+.best-panel .btn { margin-left: auto; }
+.sun-note { margin: 6px 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(242, 194, 48, .1); color: #f6dc8a; font-size: 13px; }
+.st-map .sec.sun-eyes path, .st-map .sec.sun-eyes rect { stroke: #ffcf33; stroke-width: 2.2; stroke-dasharray: 4 2; }
+.st-map .sec.sun-back path, .st-map .sec.sun-back rect { stroke: #9fd8ff; stroke-width: 1.2; }
+.lg-sun { background: transparent !important; border: 2px dashed #ffcf33; }
+.lg-shade { background: transparent !important; border: 1.5px solid #9fd8ff; }
+
+.push-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin: 6px 0 14px; border-radius: 16px; background: rgba(95, 211, 141, .1); border: 1px solid rgba(95, 211, 141, .25); font-size: 14px; }
+.push-card span { flex: 1; min-width: 200px; }

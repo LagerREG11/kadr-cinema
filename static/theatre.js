@@ -9,7 +9,7 @@
       step1: 'Орын таңдау', step2: '3D көрініс', step3: 'Төлем', pick: 'Схемадан орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.',
       v3d: '3D көрініс', buy: 'Сатып алу · {p}', none: 'Орын таңдалмады', approx: 'Зал схемасы театрдың ресми 3D-туры бойынша шамамен жасалған.',
       front: '1–5 қатар', parter_z: '6–10 қатар', amfi_z: '11–16 қатар', amfi_back: '17–22 қатар', taken: 'Бос емес', chosen: 'Таңдалды',
-      to_stage: 'сахнаға дейін', compare: 'Орындарды салыстыру:', height: 'сахнадан биік', angle: 'бүйірлік бұрыш', pay_title: 'Төлем', done: 'Билет дайын!', my: 'Театр билеттері',
+      to_stage: 'сахнаға дейін', best_for: 'Қатар отыратын орындар:', best_mode: 'Таңдау', best_view: 'Ең жақсы көрініс', best_cheap: 'Арзанырақ', best_find: 'Табу', best_found: '{n} орын қатар табылды: {row}-қатар, {a}–{b} орындар', best_none: 'Қатар бос орын табылмады', compare: 'Орындарды салыстыру:', height: 'сахнадан биік', angle: 'бүйірлік бұрыш', pay_title: 'Төлем', done: 'Билет дайын!', my: 'Театр билеттері',
       hub: 'Драма театры', hub_d: 'Н. Бекежанов театры: афиша, зал схемасы, 3D орыннан көрініс',
     },
     ru: {
@@ -18,7 +18,7 @@
       step1: 'Выбор места', step2: 'Вид в 3D', step3: 'Оплата', pick: 'Нажмите на место на схеме (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.',
       v3d: 'Вид в 3D', buy: 'Купить · {p}', none: 'Места не выбраны', approx: 'Схема зала приблизительная, по официальному 3D-туру театра.',
       front: 'ряды 1–5', parter_z: 'ряды 6–10', amfi_z: 'ряды 11–16', amfi_back: 'ряды 17–22', taken: 'Занято', chosen: 'Выбрано',
-      to_stage: 'до сцены', compare: 'Сравнить места:', height: 'выше сцены', angle: 'угол сбоку', pay_title: 'Оплата', done: 'Билет готов!', my: 'Билеты в театр',
+      to_stage: 'до сцены', best_for: 'Места рядом для:', best_mode: 'Режим', best_view: 'Лучший вид', best_cheap: 'Подешевле', best_find: 'Найти', best_found: 'Нашли {n} мест рядом: ряд {row}, места {a}–{b}', best_none: 'Свободных мест рядом не нашлось', compare: 'Сравнить места:', height: 'выше сцены', angle: 'угол сбоку', pay_title: 'Оплата', done: 'Билет готов!', my: 'Билеты в театр',
       hub: 'Драмтеатр', hub_d: 'Театр Бекежанова: афиша, схема зала, вид с места в 3D',
     },
   };
@@ -53,7 +53,7 @@
     page.className = 'mid';
     const d = await load();
     let info = await api(`/theatre/shows/${sid}`);
-    let taken = new Set(info.taken), picked = [], step = 1;
+    let taken = new Set(info.taken), picked = [], step = 1, bestN = 2, bestMode = 'best';
     let zoom = (() => { try { return Number(localStorage.getItem('thZoom')) || 0; } catch (e) { return 0; } })();
     const autoZoom = !zoom; if (!zoom) zoom = 1;
     const priceOf = (id) => d.rows[Number(id.split('-')[0]) - 1].price;
@@ -79,6 +79,9 @@
           <p class="muted">${esc(L(show.play.author))} · ${esc(L(show.play.genre))} · ${show.play.age}</p>
           <p><b>${fmtDay(show.date)} · ${show.time}</b> · ${s('min', { n: show.play.minutes })}</p>
           <p class="small muted">${esc(L(d.theatre.address))}</p></div></section>
+<div class="best-panel"><span>👥 ${s('best_for')}</span>${[2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
+          <select class="best-mode" aria-label="${s('best_mode')}"><option value="best" ${bestMode === 'best' ? 'selected' : ''}>${s('best_view')}</option><option value="cheap" ${bestMode === 'cheap' ? 'selected' : ''}>${s('best_cheap')}</option></select>
+          <button class="btn btn-green btn-sm" data-best>${s('best_find')}</button></div>
         <ol class="th-steps">${[1, 2, 3].map((n) => `<li class="${step === n ? 'on' : step > n ? 'ok' : ''}"><span>${n}</span>${s('step' + n)}</li>`).join('')}</ol>
         <section class="card th-map">
           <p class="small muted">${s('pick')}</p>
@@ -100,6 +103,17 @@
           <button class="btn btn-green btn-sm" id="thBuy" ${picked.length ? '' : 'disabled'}>${s('buy', { p: money(total()) })}</button></div>
         </div>
         <div id="thPay"></div>`;
+      page.querySelectorAll('[data-bn]').forEach((b) => b.addEventListener('click', () => { bestN = Number(b.dataset.bn); redraw(); }));
+      const bm = page.querySelector('.best-mode'); if (bm) bm.addEventListener('change', () => { bestMode = bm.value; });
+      const bf = page.querySelector('[data-best]');
+      if (bf) bf.addEventListener('click', async () => {
+        try {
+          const r = await api(`/theatre/shows/${sid}/best?n=${bestN}&mode=${bestMode}`);
+          picked = r.seats; step = 1; redraw();
+          const first = page.querySelector(`[data-seat="${r.seats[0]}"]`); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          toast(s('best_found', { n: r.seats.length, row: r.seats[0].split('-')[0], a: r.seats[0].split('-')[1], b: r.seats[r.seats.length - 1].split('-')[1] }));
+        } catch (e) { toast(e.code === 'no_seats' ? s('best_none') : errMsg(e)); }
+      });
       page.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => {
         const id = b.dataset.seat;
         if (picked.includes(id)) picked = picked.filter((x) => x !== id);
@@ -209,6 +223,7 @@
     return `<div class="ticket${big ? ' big' : ''}">${big ? `<div class="success"><span class="check">✓</span><h2>${s('done')}</h2></div>` : ''}
       <p><b>🎭 ${esc(L(ticket.show.play.title))}</b><br><span class="muted">${fmtDay(ticket.show.date)} · ${ticket.show.time} · ${esc(L(data ? data.theatre.name : ticket.show.play.author))}</span></p>
       <p>${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
+      ${ticket.gate && L(ticket.gate) ? `<p class="t-gate">🚪 ${esc(L(ticket.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div>
       ${big ? `<div class="t-qr"><div></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}</div>`;
   }

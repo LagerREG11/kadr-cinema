@@ -185,6 +185,7 @@ STADIUMS = {
     "arena": {"info": ARENA, "sectors": A_SECTORS, "by_id": A_SECTORS_BY_ID, "total": A_TOTAL},
 }
 
+DEMO_EPOCH = date(2026, 1, 3)  # суббота — точка отсчёта демо-расписаний
 TEAMS = ["Қайрат", "Астана", "Тобыл", "Ордабасы", "Ақтөбе", "Елімай", "Жетісу", "Атырау", "Қайсар"]
 
 # ---------- Концерты (демо): сцена у одного торца, сектора за сценой закрыты, танцпол — стоячие билеты ----------
@@ -211,13 +212,19 @@ def _demo_concerts(today: date, sid: str) -> list[dict]:
     c = CONCERT.get(sid)
     if not c:
         return []
+    # расписание от фиксированной даты: в день концерта он не пропадает, названия не «прыгают»
     out = []
-    d = today + timedelta(days=(c["weekday"] - today.weekday()) % 7 or 7)
-    for k in range(3):
-        day = d + timedelta(days=14 * k + 7)
+    w = (today - DEMO_EPOCH).days // 7 - 1
+    while len(out) < 3:
+        w += 1
+        if w % 2 == 0:  # раз в две недели
+            continue
+        day = DEMO_EPOCH + timedelta(weeks=w, days=c["weekday"] - 5)
+        if day < today:
+            continue
         out.append({
             "id": f"{c['prefix']}{day:%Y%m%d}", "stadium": sid, "type": "concert",
-            "title": CONCERT_TITLES[(today.toordinal() // 14 + k) % len(CONCERT_TITLES)],
+            "title": CONCERT_TITLES[(w // 2) % len(CONCERT_TITLES)],
             "date": day.isoformat(), "time": f"{c['hour']:02d}:00",
             "starts_at": datetime.combine(day, time(c["hour"], 0)).isoformat(timespec="minutes"),
             "tournament": {"kk": "Концерт (демо)", "ru": "Концерт (демо)"},
@@ -252,23 +259,28 @@ def _demo_matches(today: date, sid: str = "kaisar") -> list[dict]:
     """Демо-расписание: домашние матчи хозяев стадиона по выходным."""
     st = STADIUMS[sid]["info"]
     teams = st.get("teams") or [t for t in TEAMS if t != st["home"]]
+    # расписание от фиксированной субботы: матч не пропадает в свой день, время и соперник не меняются
     out = []
-    d = today + timedelta(days=(5 - today.weekday()) % 7 or 7)  # ближайшая суббота
-    for k in range(6):
+    w = (today - DEMO_EPOCH).days // 7 - 1
+    while len(out) < 6:
+        w += 1
+        sat, k = DEMO_EPOCH + timedelta(weeks=w), w % 6
         if sid == "arena":  # хоккей: по средам и пятницам вечером
-            day = d + timedelta(days=7 * k - (3 if k % 2 else 1))
+            day = sat - timedelta(days=3 if k % 2 else 1)
             hh = 19
         else:
             shift = 1 if sid == "central" else 0  # «Қайрат» — по воскресеньям
-            day = d + timedelta(days=7 * k + ((1 if k % 3 == 2 else 0) if not shift else (0 if k % 3 == 2 else 1)))
+            day = sat + timedelta(days=(1 if k % 3 == 2 else 0) if not shift else (0 if k % 3 == 2 else 1))
             hh = (18, 15, 13, 20, 16, 19)[k]  # днём, на закате и вечером
+        if day < today:
+            continue
         out.append({
             "id": f"{st['prefix']}{day:%Y%m%d}", "stadium": sid,
             "date": day.isoformat(),
             "time": f"{hh:02d}:00",
             "starts_at": datetime.combine(day, time(hh, 0)).isoformat(timespec="minutes"),
             "home": st["home"],
-            "away": teams[(today.toordinal() // 7 + k) % len(teams)],
+            "away": teams[w % len(teams)],
             "tournament": st.get("tournament") or {"kk": "Премьер-лига (демо)", "ru": "Премьер-лига (демо)"},
         })
     return out
@@ -321,6 +333,40 @@ def priced(sid: str, sectors) -> list[dict]:
     return [dict(sc, price=over.get(sc["kind"], sc["price"])) for sc in sectors]
 
 
+# ---------- Вход: ворота / подъезд по сектору ----------
+# Центральный стадион — ворота 1–6 по официальной схеме (угол по эллипсу: 0° — север, 90° — восток)
+_CENTRAL_GATES = [
+    (0, "6", {"kk": "Абай даңғылы жағы", "ru": "со стороны пр. Абая"}),
+    (60, "1", {"kk": "Байтұрсынұлы к-сі жағы", "ru": "со стороны ул. Байтурсынова"}),
+    (125, "2", {"kk": "Байтұрсынұлы к-сі жағы", "ru": "со стороны ул. Байтурсынова"}),
+    (180, "3", {"kk": "Сәтбаев к-сі жағы", "ru": "со стороны ул. Сатпаева"}),
+    (-130, "4", {"kk": "Есентай өзені жағы", "ru": "со стороны реки Есентай"}),
+    (-55, "5", {"kk": "Есентай өзені жағы", "ru": "со стороны реки Есентай"}),
+]
+_KAISAR_STANDS = {"W": ("Батыс", "Западный"), "E": ("Шығыс", "Восточный"), "N": ("Солтүстік", "Северный"), "S": ("Оңтүстік", "Южный")}
+
+
+def gate_for(sid: str, sec_id: str) -> dict:
+    """Через какой вход идти к сектору (kk/ru). Для «Қайсар Арены» — приблизительно, по трибуне."""
+    if sid == "central":
+        if sec_id == "FAN":
+            return {"kk": "3-қақпа · Сәтбаев к-сі жағы (танцпол)", "ru": "Ворота 3 · со стороны ул. Сатпаева (танцпол)"}
+        sc = C_SECTORS_BY_ID.get(sec_id)
+        if not sc:
+            return {"kk": "", "ru": ""}
+        mid = ((sc["a0"] + sc["a1"]) / 2 + 180) % 360 - 180
+        ang, n, side = min(_CENTRAL_GATES, key=lambda g: abs(((mid - g[0]) + 180) % 360 - 180))
+        return {"kk": f"{n}-қақпа · {side['kk']}", "ru": f"Ворота {n} · {side['ru']}"}
+    if sid == "arena":
+        if sec_id == "FAN":
+            return {"kk": "Басты кіреберіс · 1-қабат, танцпол", "ru": "Главный вход · 1-й этаж, танцпол"}
+        floor = 3 if sec_id.startswith("C") else 2
+        return {"kk": f"Басты кіреберіс · {floor}-қабат", "ru": f"Главный вход · {floor}-й этаж"}
+    stand = sec_id[:1]
+    kk, ru = _KAISAR_STANDS.get(stand, ("", ""))
+    return {"kk": f"{kk} кіреберіс ({stand}-трибуна)", "ru": f"{ru} вход (трибуна {stand})"}
+
+
 def _sectors_of(m):
     """Сектора, доступные на событии: на концерте — без закрытых за сценой и с танцполом."""
     by_id = {sc["id"]: sc for sc in priced(m["stadium"], STADIUMS[m["stadium"]]["sectors"])}
@@ -366,7 +412,7 @@ def sector_view(mid, sid):
     if not m or sid not in _sectors_of(m):
         return _d.err("not_found", 404)
     taken = [r[0] for r in _d.db().execute("SELECT seat FROM stadium_tickets WHERE match_id = ? AND sector = ?", (mid, sid))]
-    return jsonify(sector=_sectors_of(m)[sid], taken=taken)
+    return jsonify(sector=_sectors_of(m)[sid], taken=taken, gate=gate_for(m["stadium"], sid))
 
 
 SEAT_RE = re.compile(r"^(\d{1,2})-(\d{1,2})$")
@@ -406,7 +452,7 @@ def book():
     except _d.IntegrityError:
         taken = {r[0] for r in conn.execute("SELECT seat FROM stadium_tickets WHERE match_id = ? AND sector = ?", (m["id"], sec["id"]))}
         return _d.err("seats_taken", 409, seats=sorted(set(seats) & taken))
-    return jsonify(ticket={"code": code, "match": m, "sector": sec["id"], "seats": seats,
+    return jsonify(ticket={"code": code, "match": m, "sector": sec["id"], "seats": seats, "gate": gate_for(m["stadium"], sec["id"]),
                            "total": sec["price"] * len(seats), "card_last4": last4}), 201
 
 
@@ -425,4 +471,53 @@ def my_tickets():
         sid = next((k for k, v in STADIUMS.items() if v["info"]["prefix"] == g["match_id"][:1]),
                    next((k for k, v in CONCERT.items() if v["prefix"] == g["match_id"][:1]), "kaisar"))
         g["stadium"] = STADIUMS[sid]["info"]["name"]
+        g["gate"] = gate_for(sid, g["sector"])
     return jsonify(tickets=list(groups.values()))
+
+
+def _run_in_row(free_fn, lo: int, hi: int, n: int, center: float):
+    """Лучший непрерывный отрезок из n свободных мест в ряду [lo, hi] — ближе всего к центру."""
+    best = None
+    for start in range(lo, hi - n + 2):
+        if all(free_fn(k) for k in range(start, start + n)):
+            dist = abs((start + (n - 1) / 2) - center)
+            if best is None or dist < best[0]:
+                best = (dist, start)
+    return best
+
+
+@bp.get("/matches/<mid>/best")
+def best_seats(mid):
+    """Лучшие n мест рядом: mode=best — лучший вид (дороже), mode=cheap — подешевле."""
+    from flask import request
+    import math
+    m = find_match(mid)
+    if not m:
+        return _d.err("not_found", 404)
+    try:
+        n = max(1, min(6, int(request.args.get("n", 2))))
+    except ValueError:
+        n = 2
+    cheap = request.args.get("mode") == "cheap"
+    secs = [sc for sc in _sectors_of(m).values() if sc["kind"] != "fan"]
+    taken = {}
+    for r in _d.db().execute("SELECT sector, seat FROM stadium_tickets WHERE match_id = ?", (mid,)):
+        taken.setdefault(r["sector"], set()).add(r["seat"])
+
+    def central(sc):  # насколько сектор близко к середине длинной трибуны (0 — лучший)
+        if "a0" in sc:
+            return 1 - abs(math.sin(math.radians((sc["a0"] + sc["a1"]) / 2))) + (0.3 if sc.get("tier") else 0)
+        return abs(sc["index"] - (sc["count"] - 1) / 2) / max(sc["count"], 1) + (0 if sc["stand"] in ("W", "E") else 0.5)
+
+    # сектора, где на дневном матче солнце в глаза (присылает страница), — в конец очереди
+    avoid = set(filter(None, request.args.get("avoid", "").split(",")))
+    secs.sort(key=lambda sc: (sc["id"] in avoid, (sc["price"] if cheap else -sc["price"]), central(sc)))
+    for sc in secs:
+        tk = taken.get(sc["id"], set())
+        ideal = max(1, round(sc["rows"] * 0.4))
+        for r in sorted(range(1, sc["rows"] + 1), key=lambda r: abs(r - ideal)):
+            hit = _run_in_row(lambda k: f"{r}-{k}" not in tk, 1, sc["seats"], n, (sc["seats"] + 1) / 2)
+            if hit:
+                seats = [f"{r}-{k}" for k in range(hit[1], hit[1] + n)]
+                return jsonify(sector=sc["id"], seats=seats, price=sc["price"], total=sc["price"] * n)
+    return _d.err("no_seats", 404)

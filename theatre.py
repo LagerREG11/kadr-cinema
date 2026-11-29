@@ -84,7 +84,7 @@ def init(conn):
 def _demo_shows(today: date) -> list[dict]:
     """Демо-афиша на 3 недели: чт–пт 19:00, сб 18:30, вс 12:00."""
     out = []
-    for i in range(1, 22):
+    for i in range(0, 22):  # включая сегодня: в день спектакля он остаётся в афише (для входа по билету)
         day = today + timedelta(days=i)
         wd = day.weekday()
         if wd < 3:
@@ -115,6 +115,19 @@ def shows(today: date, include_hidden: bool = False) -> list[dict]:
 def priced_rows() -> list[dict]:
     over = venue_data.prices(_d.db(), "theatre")
     return [dict(r, price=over.get(r["zone"], r["price"])) for r in ROWS]
+
+
+def gate_for(seat_id: str) -> dict:
+    """Какая дверь зала ближе к месту (вход в театр — с ул. Желтоксан)."""
+    try:
+        r, k = (int(x) for x in seat_id.split("-"))
+    except ValueError:
+        return {"kk": "", "ru": ""}
+    if r <= 10:
+        left = k <= 16
+        return {"kk": f"Партер · {'сол' if left else 'оң'} жақ есік", "ru": f"Партер · {'левая' if left else 'правая'} дверь"}
+    left = k <= 17
+    return {"kk": f"Амфитеатр · жоғарғы {'сол' if left else 'оң'} есік", "ru": f"Амфитеатр · верхняя {'левая' if left else 'правая'} дверь"}
 
 
 def find_show(sid: str):
@@ -173,7 +186,7 @@ def book():
     except _d.IntegrityError:
         taken = {r[0] for r in conn.execute("SELECT seat FROM theatre_tickets WHERE show_id = ?", (s["id"],))}
         return _d.err("seats_taken", 409, seats=sorted(set(seats) & taken))
-    return jsonify(ticket={"code": code, "show": s, "seats": seats, "total": total, "card_last4": last4}), 201
+    return jsonify(ticket={"code": code, "show": s, "seats": seats, "total": total, "card_last4": last4, "gate": gate_for(seats[0])}), 201
 
 
 @bp.get("/my")
@@ -188,4 +201,42 @@ def my_tickets():
         g["total"] += r["price"]
     for g in groups.values():
         g["show"] = find_show(g["show_id"])
+        g["gate"] = gate_for(g["seats"][0])
     return jsonify(tickets=list(groups.values()))
+
+
+@bp.get("/shows/<sid>/best")
+def best_seats(sid):
+    """Лучшие n мест рядом в одном блоке ряда: mode=best — лучший вид, mode=cheap — подешевле."""
+    from flask import request
+    s = find_show(sid)
+    if not s:
+        return _d.err("not_found", 404)
+    try:
+        n = max(1, min(6, int(request.args.get("n", 2))))
+    except ValueError:
+        n = 2
+    cheap = request.args.get("mode") == "cheap"
+    taken = {r[0] for r in _d.db().execute("SELECT seat FROM theatre_tickets WHERE show_id = ?", (sid,))}
+    rows = priced_rows()
+    # лучший вид — середина партера (6–9 ряд), затем ближе к ней; дешевле — сначала дешёвые зоны
+    order = sorted(rows, key=lambda r: (r["price"], abs(r["row"] - 17)) if cheap else (abs(r["row"] - 7.5), r["row"]))
+    for row in order:
+        start = 1
+        blocks = []
+        for size in row["blocks"]:
+            blocks.append((start, start + size - 1))
+            start += size
+        # центральный блок важнее боковых
+        blocks.sort(key=lambda b: abs((b[0] + b[1]) / 2 - (row["seats"] + 1) / 2))
+        for lo, hi in blocks:
+            best = None
+            for st in range(lo, hi - n + 2):
+                if all(f"{row['row']}-{k}" not in taken for k in range(st, st + n)):
+                    dist = abs(st + (n - 1) / 2 - (row["seats"] + 1) / 2)
+                    if best is None or dist < best[0]:
+                        best = (dist, st)
+            if best:
+                seats = [f"{row['row']}-{k}" for k in range(best[1], best[1] + n)]
+                return jsonify(seats=seats, price=row["price"], total=row["price"] * n)
+    return _d.err("no_seats", 404)

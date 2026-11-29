@@ -84,7 +84,7 @@
 
   function build(sectors, takenBySector, match, concert) {
     const scene = new THREE.Scene();
-    const { el } = window.Stadium3D.addSky(scene, match, { lat: 43.24, lon: 76.92 }); // Алматы
+    const { el } = window.Stadium3D.addSky(scene, match, { lat: 43.24, lon: 76.92, frame: 'nx-ez' }); // Алматы, x — север
     const flood = THREE.MathUtils.lerp(0.25, 0.9, clamp(1 - el / 6, 0, 1));
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
       const sp = new THREE.SpotLight(0xffffff, flood, 300, Math.PI / 3.4, 0.5, 1);

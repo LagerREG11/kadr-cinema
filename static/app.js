@@ -338,6 +338,8 @@
     document.body.classList.toggle('kids', !!S.kids);
     const an = $('#adminNav');
     if (an) an.hidden = !(S.user && S.user.is_admin);
+    const sn = $('#staffNav');
+    if (sn) sn.hidden = !(S.user && S.user.is_staff);
     const ub = $('#userBtn');
     if (S.user) {
       ub.href = '#/profile';
@@ -1049,7 +1051,7 @@
         ${b.bonus_used ? `<span>${t('bonus_line')}: −${money(b.bonus_used)}</span>` : ''}
         ${b.gift_used ? `<span>${t('gift_line')}: −${money(b.gift_used)}</span>` : ''}
         ${b.bonus_earned ? `<span class="earn">+${b.bonus_earned} ${t('bonus_word')}</span>` : ''}</div>` : ''}
-      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
+      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}${b.show && !b.show.past ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(b.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
     </div>`;
   }
 
@@ -1088,8 +1090,9 @@
     return `<div class="ticket">
       <div class="t-top"><span class="t-ico">${ico}</span><div><h3>${title}</h3><p class="muted">${line}</p></div></div>
       <ul class="t-seats">${seats}</ul>
+      ${x.gate && L(x.gate) ? `<p class="t-gate">🚪 ${esc(L(x.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(x.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(x.total)}</b></div></div>
-      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
+      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
     </div>`;
   }
 
@@ -1113,9 +1116,35 @@
       ...theatre.map((x) => ({ up: upcomingVenue(x, x.show), html: venueTicketHtml('theatre', x) })),
     ];
     const block = (title, list) => (list.length ? `<h3 class="sec">${title}</h3><div class="tlist">${list.map((x) => x.html).join('')}</div>` : '');
-    page.innerHTML = `<h1>${t('my_tickets')}</h1>` + (items.length ? block(t('upcoming'), items.filter((x) => x.up)) + block(t('past_tickets'), items.filter((x) => !x.up))
+    const pushCard = ('PushManager' in window && 'serviceWorker' in navigator) ? `<div class="push-card" id="pushCard"><span>🔔 ${t('push_text')}</span><button class="btn btn-green btn-sm" id="pushOn">${t('push_on')}</button></div>` : '';
+    page.innerHTML = `<h1>${t('my_tickets')}</h1>` + (items.length ? pushCard : '') + (items.length ? block(t('upcoming'), items.filter((x) => x.up)) + block(t('past_tickets'), items.filter((x) => !x.up))
       : `<div class="card center"><p>${t('no_tickets')}</p><a class="btn btn-green" href="#/">${t('to_afisha')}</a></div>`);
     if (window.QRCode) page.querySelectorAll('[data-qr]').forEach((el) => new QRCode(el, { text: el.dataset.qr, width: 120, height: 120 }));
+    setupPush(page);
+  }
+
+  // пуш-напоминания: подписка браузера на сервере
+  const b64ToBytes = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, (c) => c.charCodeAt(0)); };
+  async function setupPush(page) {
+    const card = page.querySelector('#pushCard'), btn = page.querySelector('#pushOn');
+    if (!card || !btn) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub && Notification.permission === 'granted') { card.innerHTML = `<span>🔔 ${t('push_already')}</span>`; return; }
+    } catch (e) { /* ignore */ }
+    btn.addEventListener('click', async () => {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { toast(t('push_denied')); return; }
+        const reg = await navigator.serviceWorker.ready;
+        const { key } = await api('/push/key');
+        const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+        await api('/push/subscribe', { method: 'POST', body: sub.toJSON() });
+        card.innerHTML = `<span>🔔 ${t('push_already')}</span>`;
+        toast(t('push_ok'));
+      } catch (e) { toast(t('push_fail')); }
+    });
   }
 
   // ---------- Вход, регистрация, профиль ----------
@@ -1375,6 +1404,7 @@
     [/^\/stadium\/([mchxy]\d{8})$/, (p, mid) => window.StadiumMatchPage(p, mid)],
     [/^\/arena$/, (p) => window.StadiumPage(p, 'id=arena')],
     [/^\/search$/, (p, q) => window.SearchPage(p, q)],
+    [/^\/check$/, (p) => window.CheckinPage(p)],
     [/^\/movie\/(\d+)$/, pageMovie],
     [/^\/session\/([\w-]+)$/, pageSession],
     [/^\/checkout$/, pageCheckout],
@@ -1493,6 +1523,30 @@
   </defs></svg>`);
 
   // общие функции для admin.js
+  document.addEventListener('click', (e) => {
+    const tb = e.target.closest('[data-transfer]');
+    if (!tb) return;
+    const code = tb.dataset.transfer;
+    const box = document.createElement('div');
+    box.className = 'modal';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<form class="card city-card" novalidate><div class="city-head"><h2>↗ ${t('transfer_title')}</h2><button type="button" class="icon-btn modal-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="muted small">${t('transfer_hint', { c: esc(code) })}</p>
+      <label class="field"><span>${t('transfer_email')}</span><input name="email" type="email" autocomplete="off" required></label>
+      <p class="form-err" role="alert"></p><button class="btn btn-green btn-block" type="submit">${t('transfer_go')}</button></form>`;
+    const close = () => box.remove();
+    box.addEventListener('click', (ev) => { if (ev.target === box || ev.target.closest('.modal-x')) close(); });
+    box.querySelector('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      try {
+        const r = await api('/tickets/transfer', { method: 'POST', body: { code, email: ev.target.email.value } });
+        close(); toast(t('transfer_done', { n: esc(r.to || '') }));
+        if (location.hash.startsWith('#/ticket/')) location.hash = '#/tickets'; else route();
+      } catch (err) { box.querySelector('.form-err').textContent = errMsg(err); }
+    });
+    document.body.append(box);
+    box.querySelector('input').focus();
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-print]');
     if (!b) return;

@@ -11,7 +11,7 @@
       from: '{p} бастап', choose_sector: 'Секторды таңдаңыз', sector: 'Сектор', row: 'Қатар', seat: 'Орын', free: 'бос',
       v3d: '3D көрініс', buy: 'Сатып алу · {p}', pick_seats: 'Орын таңдаңыз (6-ға дейін)', approx: 'Схема шамамен: ресми секторлар жарияланбаған.',
       pay_title: 'Төлем', done: 'Билет дайын!', to_pitch: 'алаң ортасына дейін', height: 'биіктігі', angle: 'көру бұрышы', back: 'Артқа',
-      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', fan: 'Танцпол (тұрып)', fan_short: 'Танцпол', fan_qty: 'Билет саны:', fan_left: '{n} билет қалды', closed: 'Сахна артында — жабық', stage: 'САХНА', F: 'Танцпол', search: 'Іздеу', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Фильмнің, команданың, спектакльдің немесе ТРЦ атауын жазыңыз.', search_none: 'Ештеңе табылмады', loading: 'Жүктелуде…', step_sector: 'Сектор', step_seat: 'Орын', field: 'АЛАҢ', pick_hint: 'Орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.', taken_w: 'Бос емес', chosen_w: 'Таңдалды', none_w: 'Орын таңдалмады', compare: 'Орындарды салыстыру:', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
+      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', best_for: 'Қатар отыратын орындар:', best_mode: 'Таңдау', best_view: 'Ең жақсы көрініс', best_cheap: 'Арзанырақ', best_find: 'Табу', best_found: '{n} орын қатар табылды: {sec} секторы, {row}-қатар, {a}–{b} орындар', best_none: 'Қатар бос орын табылмады', sun_day: 'Күндізгі матч: күн биіктігі ~{el}°. Сарымен белгіленген секторларда күн көзге түседі.', sun_night: 'Кешкі матч — прожекторлар астында, күн кедергі жасамайды', sun_eyes: 'күн көзге түседі', sun_back: 'күн арқадан', sun_eyes_sec: 'Бұл секторда күн көзге түседі — көзілдірік пен кепка алыңыз', sun_back_sec: 'Бұл секторда күн арқадан түседі — алаң жақсы көрінеді', entrance: 'Кіреберіс', fan: 'Танцпол (тұрып)', fan_short: 'Танцпол', fan_qty: 'Билет саны:', fan_left: '{n} билет қалды', closed: 'Сахна артында — жабық', stage: 'САХНА', F: 'Танцпол', search: 'Іздеу', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Фильмнің, команданың, спектакльдің немесе ТРЦ атауын жазыңыз.', search_none: 'Ештеңе табылмады', loading: 'Жүктелуде…', step_sector: 'Сектор', step_seat: 'Орын', field: 'АЛАҢ', pick_hint: 'Орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.', taken_w: 'Бос емес', chosen_w: 'Таңдалды', none_w: 'Орын таңдалмады', compare: 'Орындарды салыстыру:', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
       W: 'Батыс трибуна', E: 'Шығыс трибуна', N: 'Солтүстік трибуна', S: 'Оңтүстік трибуна',
     },
     ru: {
@@ -22,7 +22,7 @@
       from: 'от {p}', choose_sector: 'Выберите сектор', sector: 'Сектор', row: 'Ряд', seat: 'Место', free: 'свободно',
       v3d: 'Вид в 3D', buy: 'Купить · {p}', pick_seats: 'Выберите места (до 6)', approx: 'Схема приблизительная: официальные секторы не опубликованы.',
       pay_title: 'Оплата', done: 'Билет готов!', to_pitch: 'до центра поля', height: 'высота', angle: 'угол обзора', back: 'Назад',
-      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', fan: 'Танцпол (стоя)', fan_short: 'Танцпол', fan_qty: 'Количество билетов:', fan_left: 'осталось {n} билетов', closed: 'За сценой — закрыто', stage: 'СЦЕНА', F: 'Танцпол', search: 'Поиск', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Введите название фильма, команды, спектакля или ТРЦ.', search_none: 'Ничего не найдено', loading: 'Загрузка…', step_sector: 'Сектор', step_seat: 'Место', field: 'ПОЛЕ', pick_hint: 'Нажмите на место (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.', taken_w: 'Занято', chosen_w: 'Выбрано', none_w: 'Места не выбраны', compare: 'Сравнить места:', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
+      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', best_for: 'Места рядом для:', best_mode: 'Режим', best_view: 'Лучший вид', best_cheap: 'Подешевле', best_find: 'Найти', best_found: 'Нашли {n} мест рядом: сектор {sec}, ряд {row}, места {a}–{b}', best_none: 'Свободных мест рядом не нашлось', sun_day: 'Дневной матч: солнце на высоте ~{el}°. В секторах с жёлтой рамкой солнце светит в глаза.', sun_night: 'Вечерний матч — под прожекторами, солнце не мешает', sun_eyes: 'солнце в глаза', sun_back: 'солнце за спиной', sun_eyes_sec: 'В этом секторе солнце светит в глаза — возьмите очки и кепку', sun_back_sec: 'В этом секторе солнце за спиной — поле видно отлично', entrance: 'Вход', fan: 'Танцпол (стоя)', fan_short: 'Танцпол', fan_qty: 'Количество билетов:', fan_left: 'осталось {n} билетов', closed: 'За сценой — закрыто', stage: 'СЦЕНА', F: 'Танцпол', search: 'Поиск', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Введите название фильма, команды, спектакля или ТРЦ.', search_none: 'Ничего не найдено', loading: 'Загрузка…', step_sector: 'Сектор', step_seat: 'Место', field: 'ПОЛЕ', pick_hint: 'Нажмите на место (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.', taken_w: 'Занято', chosen_w: 'Выбрано', none_w: 'Места не выбраны', compare: 'Сравнить места:', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
       W: 'Западная трибуна', E: 'Восточная трибуна', N: 'Северная трибуна', S: 'Южная трибуна',
     },
   };
@@ -232,7 +232,32 @@
     const closed = new Set(lay.closed);
     const allSecs = d.sectors.concat(lay.extra);
     const dd = { ...d, sectors: d.sectors, closed, concert: lay.concert };
-    let secId = null, taken = new Set(), picked = [], step = 1;
+    let secId = null, taken = new Set(), picked = [], step = 1, secGate = null, bestN = 4, bestMode = 'best';
+    // солнце во время матча (только открытые стадионы, днём): куда смотрят зрители сектора
+    const sunInfo = (() => {
+      if (d.stadium.shape === 'arena' || !window.Stadium3D || !window.Stadium3D.sunAt) return null;
+      const geo = d.stadium.id === 'central' ? { lat: 43.24, lon: 76.92 } : { lat: 44.85, lon: 65.51 };
+      const sun = window.Stadium3D.sunAt(info.match.date, info.match.time, geo);
+      if (sun.el <= 0) return { el: sun.el, night: true };
+      // горизонтальное направление на солнце в системе координат 3D-сцены стадиона
+      const h = d.stadium.id === 'central' ? { x: -Math.cos(sun.az), z: -Math.sin(sun.az) } : { x: -Math.sin(sun.az), z: Math.cos(sun.az) };
+      const face = (sec) => {
+        if (d.stadium.id === 'central') {
+          const a = ((sec.a0 + sec.a1) / 2) * Math.PI / 180, x = Math.cos(a) * 60, z = Math.sin(a) * 50, L = 42.2;
+          const fx = Math.abs(x) <= L ? 0 : -(x - Math.sign(x) * L), fz = -z, n = Math.hypot(fx, fz) || 1;
+          return { x: fx / n, z: fz / n };
+        }
+        return { W: { x: 0, z: 1 }, E: { x: 0, z: -1 }, N: { x: -1, z: 0 }, S: { x: 1, z: 0 } }[sec.stand];
+      };
+      const kind = (sec) => {
+        const f = face(sec); if (!f) return '';
+        const dp = f.x * h.x + f.z * h.z;
+        if (dp > 0.35 && sun.el < 40) return 'eyes';
+        if (dp < -0.35) return 'back';
+        return '';
+      };
+      return { el: sun.el, night: false, kind };
+    })();
     let zoom = (() => { try { return Number(localStorage.getItem('stZoom')) || 0; } catch (e) { return 0; } })();
     const label = (id) => `${s('row')} ${id.split('-')[0]} · ${s('seat')} ${id.split('-')[1]}`;
     const seatGrid = (sec) => {
@@ -257,11 +282,17 @@
         <h1>${esc(evTitle(info.match))}</h1>
         <p class="muted">${fmtDay(info.match.date)} · ${info.match.time} · ${esc(L(d.stadium.name))}</p>
         <ol class="th-steps"><li class="${!sec ? 'on' : 'ok'}"><span>1</span>${s('step_sector')}</li><li class="${sec && step < 3 ? 'on' : step >= 3 ? 'ok' : ''}"><span>2</span>${s('step_seat')}</li><li class="${step === 3 ? 'on' : ''}"><span>3</span>${s('pay_title')}</li></ol>
+        ${sunInfo ? `<p class="sun-note">${sunInfo.night ? `🌙 ${s('sun_night')}` : `☀️ ${s('sun_day', { el: Math.round(sunInfo.el) })}`}</p>` : ''}
+        <div class="best-panel"><span>👥 ${s('best_for')}</span>${[2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
+          <select class="best-mode" aria-label="${s('best_mode')}"><option value="best" ${bestMode === 'best' ? 'selected' : ''}>${s('best_view')}</option><option value="cheap" ${bestMode === 'cheap' ? 'selected' : ''}>${s('best_cheap')}</option></select>
+          <button class="btn btn-green btn-sm" data-best>${s('best_find')}</button></div>
         <h3>${s('choose_sector')}</h3>
         ${d.stadium.shape === 'oval' ? ovalMap(dd, info.sold, secId) : d.stadium.shape === 'arena' ? arenaMap(dd, info.sold, secId) : sectorMap(d, info.sold, secId)}
         <div class="st-legend">${[...new Set(allSecs.filter((x) => !closed.has(x.id)).map((x) => x.kind))].map((k) => `<span><i style="background:${SECT_COL[k]}"></i>${s(k)} · ${money(allSecs.find((x) => x.kind === k).price)}</span>`).join('')}${lay.concert ? `<span><i style="background:#3a3a40"></i>${s('closed')}</span>` : ''}</div>
         <p class="small muted">${({ oval: s('oval_note'), arena: s('arena_note') })[d.stadium.shape] || s('approx')}</p>
         ${sec ? `<section class="card th-map st-seats"><h3>${s('sector')} ${sec.id} · ${s(sec.stand)} · ${money(sec.price)}</h3>
+          ${secGate ? `<p class="t-gate">🚪 ${s('entrance')}: ${esc(L(secGate))}</p>` : ''}
+          ${sunInfo && !sunInfo.night && sunInfo.kind(sec) ? `<p class="sun-note">${sunInfo.kind(sec) === 'eyes' ? `☀️ ${s('sun_eyes_sec')}` : `😎 ${s('sun_back_sec')}`}</p>` : ''}
           <p class="small muted">${s('pick_hint')}</p>
           <div class="th-zoom"><button class="icon-btn" data-z="-1" aria-label="−">−</button><button class="icon-btn" data-z="1" aria-label="+">+</button></div>
           ${sec.kind === 'fan' ? `<div class="fan-qty"><span>${s('fan_qty')}</span><button class="icon-btn" data-q="-1" aria-label="−">−</button><b>${picked.length || 0}</b><button class="icon-btn" data-q="1" aria-label="+">+</button>
@@ -274,9 +305,34 @@
           <button class="btn btn-green btn-sm" id="stBuy" ${picked.length ? '' : 'disabled'}>${s('buy', { p: money(total) })}</button></div>
         </div>` : ''}
         <div id="stPay"></div>`;
+      // отметить на схеме сектора с солнцем в глаза / за спиной
+      if (sunInfo && !sunInfo.night) {
+        page.querySelectorAll('.st-map [data-sec]').forEach((g) => {
+          const sc = allSecs.find((x) => x.id === g.dataset.sec); const k = sc && sc.kind !== 'fan' && sunInfo.kind(sc);
+          if (k) g.classList.add(k === 'eyes' ? 'sun-eyes' : 'sun-back');
+        });
+        const lg = page.querySelector('.st-legend');
+        if (lg) lg.insertAdjacentHTML('beforeend', `<span><i class="lg-sun"></i>☀️ ${s('sun_eyes')}</span><span><i class="lg-shade"></i>😎 ${s('sun_back')}</span>`);
+      }
+      page.querySelectorAll('[data-bn]').forEach((b) => b.addEventListener('click', () => { bestN = Number(b.dataset.bn); redraw(); }));
+      const bm = page.querySelector('.best-mode'); if (bm) bm.addEventListener('change', () => { bestMode = bm.value; });
+      const bf = page.querySelector('[data-best]');
+      if (bf) bf.addEventListener('click', async () => {
+        try {
+          const avoid = sunInfo && !sunInfo.night ? allSecs.filter((x) => x.kind !== 'fan' && sunInfo.kind(x) === 'eyes').map((x) => x.id).join(',') : '';
+          const r = await api(`/stadium/matches/${mid}/best?n=${bestN}&mode=${bestMode}&avoid=${encodeURIComponent(avoid)}`);
+          secId = r.sector; step = 2;
+          const sv = await api(`/stadium/matches/${mid}/sectors/${secId}`);
+          taken = new Set(sv.taken); secGate = sv.gate; picked = r.seats;
+          await draw(); fit();
+          page.querySelector('.st-seats').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toast(s('best_found', { n: r.seats.length, sec: r.sector, row: r.seats[0].split('-')[0], a: r.seats[0].split('-')[1], b: r.seats[r.seats.length - 1].split('-')[1] }));
+        } catch (e) { toast(e.code === 'no_seats' ? s('best_none') : errMsg(e)); }
+      });
       page.querySelectorAll('[data-sec]').forEach((g) => g.addEventListener('click', async () => {
         secId = g.dataset.sec; picked = []; step = 2;
-        taken = new Set((await api(`/stadium/matches/${mid}/sectors/${secId}`)).taken);
+        const sv = await api(`/stadium/matches/${mid}/sectors/${secId}`);
+        taken = new Set(sv.taken); secGate = sv.gate;
         await draw(); fit();
         page.querySelector('.st-seats').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }));
@@ -374,6 +430,7 @@
           const { ticket } = await api('/stadium/book', { method: 'POST', body: { match_id: mid, sector: sec.id, seats: picked, card: { number: f.num.value, exp: f.exp.value, cvc: f.cvc.value, holder: f.holder.value } } });
           box.innerHTML = `<div class="ticket big"><div class="success"><span class="check">✓</span><h2>${s('done')}</h2></div>
             <p><b>${esc(evTitle(ticket.match))}</b><br><span class="muted">${fmtDay(ticket.match.date)} · ${ticket.match.time}</span></p>
+            ${ticket.gate ? `<p class="t-gate">🚪 ${esc(L(ticket.gate))}</p>` : ''}
             <p>${s('sector')} ${ticket.sector}: ${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
             <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div><div class="t-qr"><div id="stqr"></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div></div>`;
           if (window.QRCode) new QRCode(box.querySelector('#stqr'), { text: `KAISAR:${ticket.code}`, width: 160, height: 160 });

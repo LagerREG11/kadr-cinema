@@ -1,0 +1,13 @@
+# Пуш-напоминания за 3 часа до начала: раз в 15 минут будит сайт на Render и запускает рассылку.
+name: reminders
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send due reminders
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://kadr-cinema.onrender.com/api/push/tick

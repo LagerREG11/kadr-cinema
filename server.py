@@ -28,6 +28,9 @@ import extras
 import stadium
 import theatre
 import venue_data
+import checkin
+import transfer
+import push
 import posters
 import store
 
@@ -123,6 +126,9 @@ def init_db() -> None:
     stadium.init(conn)
     theatre.init(conn)
     venue_data.init(conn)
+    checkin.init(conn)
+    transfer.init(conn)
+    push.init(conn)
     conn.close()
 
 
@@ -194,6 +200,7 @@ def user_json(row) -> dict | None:
         return None
     u = dict(row)
     u["is_admin"] = is_admin(row)
+    u["is_staff"] = checkin.is_staff(row)
     return u
 
 
@@ -600,6 +607,12 @@ stadium.setup(db=db, now=now, err=err, body=_body, current_user=current_user, ch
 app.register_blueprint(stadium.bp)
 theatre.setup(db=db, now=now, err=err, body=_body, current_user=current_user, check_card=check_card, IntegrityError=dbconn.IntegrityError)
 app.register_blueprint(theatre.bp)
+checkin.setup(db=db, now=now, err=err, body=_body, current_user=current_user, is_admin=is_admin, IntegrityError=dbconn.IntegrityError)
+app.register_blueprint(checkin.bp)
+transfer.setup(db=db, now=now, err=err, body=_body, current_user=current_user)
+app.register_blueprint(transfer.bp)
+push.setup(db=db, now=now, err=err, body=_body, current_user=current_user)
+app.register_blueprint(push.bp)
 
 
 @app.errorhandler(404)

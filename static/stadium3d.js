@@ -119,7 +119,10 @@
       }
     });
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, toneMapped: false })));
-    const sunDir = new THREE.Vector3(-Math.sin(sun.az) * Math.cos(el * Math.PI / 180), Math.sin(el * Math.PI / 180), Math.cos(sun.az) * Math.cos(el * Math.PI / 180)).normalize();
+    const ce = Math.cos(el * Math.PI / 180);
+    // frame 'nx-ez': ось x — на север, z — на восток (Центральный стадион); по умолчанию — система «Қайсар Арены»
+    const sunDir = (geo && geo.frame === 'nx-ez' ? new THREE.Vector3(-Math.cos(sun.az) * ce, Math.sin(el * Math.PI / 180), -Math.sin(sun.az) * ce)
+      : new THREE.Vector3(-Math.sin(sun.az) * ce, Math.sin(el * Math.PI / 180), Math.cos(sun.az) * ce)).normalize();
     if (el > -4) { // солнце (у горизонта — крупное и тёплое)
       const low = clamp(1 - el / 20, 0, 1);
       const sunTex = canvasTex(256, 256, (g, w) => {
@@ -420,5 +423,5 @@
     ctx.renderer.dispose(); ctx.renderer.forceContextLoss();
     ctx = null;
   }
-  window.Stadium3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, addSky, canvasTex };
+  window.Stadium3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, addSky, canvasTex, sunAt };
 })();
