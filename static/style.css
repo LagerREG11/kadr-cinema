@@ -1134,3 +1134,27 @@ body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255,
 /* логотип «Билет» в шапке */
 .logo-ticket { width: 46px; height: 29px; flex: none; display: block; }
 @media (max-width: 760px) { .logo-ticket { width: 40px; height: 25px; } }
+
+/* главная: что умеет сайт и ближайшие события */
+.hub-feats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 6px; margin: 4px 0 18px; scrollbar-width: none; }
+.hub-feats::-webkit-scrollbar { display: none; }
+.hub-feat { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(95, 211, 141, .1); border: 1px solid rgba(95, 211, 141, .22); font-size: 13px; font-weight: 600; color: #d8f7e6; white-space: nowrap; }
+.hub-feat i { font-style: normal; }
+.hub-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 0 10px; }
+.hub-sec-head h2 { margin: 0; font-size: 22px; }
+.hub-events { margin-bottom: 22px; }
+.ev-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; scrollbar-color: #3a3940 transparent; scrollbar-width: thin; }
+.ev-card { scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid rgba(255, 255, 255, .06); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); transition: transform .2s; min-height: 230px; }
+.ev-card:hover { transform: translateY(-3px); }
+.ev-img { position: relative; height: 104px; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .55)), var(--img, none) center / cover no-repeat, #1d1c21; }
+.ev-img em { position: absolute; left: 10px; bottom: 8px; font-style: normal; font-size: 22px; }
+.ev-film .ev-img { overflow: hidden; background-position: center 20%; }
+.ev-film .ev-img > .poster { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.ev-body { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; flex: 1; }
+.ev-date { font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .03em; }
+.ev-body b { font-size: 16px; line-height: 1.25; }
+.ev-body small { color: var(--muted); font-size: 12px; }
+.ev-buy { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: 14px; color: #fff; }
+.ev-skel { background: linear-gradient(90deg, #18171b, #222127, #18171b); background-size: 200% 100%; animation: evskel 1.2s infinite; }
+@keyframes evskel { to { background-position: -200% 0; } }
+@media (max-width: 760px) { .ev-strip { grid-auto-columns: 72%; } .hub-sec-head h2 { font-size: 19px; } }
