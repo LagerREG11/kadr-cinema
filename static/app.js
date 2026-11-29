@@ -1199,6 +1199,8 @@
     loadBonusCard();
     $('#logoutBtn').addEventListener('click', async () => {
       await api('/logout', { method: 'POST', body: {} }).catch(() => {});
+      // офлайн-копии билетов этого пользователя больше не нужны
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear-user');
       S.user = null;
       S.lists = { favorites: [], reminders: [] };
       toast(t('bye'));
@@ -1424,6 +1426,54 @@
     }
     if (seq === routeSeq) { updateChrome(); hydratePosters(); window.scrollTo(0, 0); }
   }
+
+  // ---------- Приложение (PWA): установка, офлайн ----------
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  // простое окно с текстом (инструкция для iPhone)
+  const openModal = (html) => {
+    const box = document.createElement('div');
+    box.className = 'modal';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="card city-card"><div class="city-head"><div>${html}</div><button class="icon-btn modal-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`;
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.modal-x')) box.remove(); });
+    document.body.append(box);
+  };
+  let installEvt = null;
+  const chip = () => $('#installChip');
+  const showChip = () => {
+    const c = chip();
+    if (!c || standalone() || store.get('installHidden', false)) return;
+    if (!installEvt && !isIOS) return;
+    c.innerHTML = `<span>📲 ${t('install_app')}</span><i data-x aria-label="${t('close')}">×</i>`;
+    c.hidden = false;
+  };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; showChip(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; if (chip()) chip().hidden = true; toast(t('installed')); });
+  document.addEventListener('click', async (e) => {
+    const c = e.target.closest('#installChip');
+    if (!c) return;
+    if (e.target.closest('[data-x]')) { c.hidden = true; store.set('installHidden', true); return; }
+    if (installEvt) {
+      installEvt.prompt();
+      const r = await installEvt.userChoice.catch(() => null);
+      installEvt = null; c.hidden = true;
+      if (r && r.outcome === 'accepted') toast(t('installed'));
+    } else if (isIOS) {
+      openModal(`<h2>📲 ${t('install_app')}</h2><p>${t('install_ios')}</p>`);
+    }
+  });
+  const netState = () => {
+    const bar = $('#offlineBar');
+    if (!bar) return;
+    bar.textContent = t('offline_bar');
+    bar.hidden = navigator.onLine;
+    document.body.classList.toggle('offline', !navigator.onLine);
+  };
+  window.addEventListener('online', () => { netState(); toast(t('online_again')); });
+  window.addEventListener('offline', netState);
+  setTimeout(() => { netState(); showChip(); }, 1500);
 
   // ---------- Старт ----------
   $$('[data-lang]').forEach((b) => b.addEventListener('click', () => {
