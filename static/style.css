@@ -1130,3 +1130,7 @@ body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255,
   .ck-result { max-width: none; }
   .ck-big { font-size: 22px; }
 }
+
+/* логотип «Билет» в шапке */
+.logo-ticket { width: 46px; height: 29px; flex: none; display: block; }
+@media (max-width: 760px) { .logo-ticket { width: 40px; height: 25px; } }
