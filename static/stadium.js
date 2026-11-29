@@ -76,7 +76,23 @@
     const c = cityName(city) || 'Қызылорда';
     const local = city === 'kzo'; // стадион и театр пока есть только в Кызылорде
     page.innerHTML = `
-      <section class="hub-hero"><h1>${s('hub_title', { c })}</h1><p class="muted">${s('hub_sub', { c })}</p>
+      <section class="hub-hero"><svg class="hub-sky" viewBox="0 0 640 170" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+          <defs><linearGradient id="skyfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd38d" stop-opacity=".9"/><stop offset="1" stop-color="#5fd38d" stop-opacity=".25"/></linearGradient></defs>
+          <g fill="rgba(95,211,141,.05)" stroke="url(#skyfade)" stroke-width="1.4" stroke-linejoin="round">
+            <rect x="8" y="70" width="34" height="96"/><rect x="48" y="40" width="26" height="126"/><path d="M61 40V22"/><rect x="80" y="88" width="30" height="78"/>
+            <path d="M124 166c0-30 40-50 92-50s92 20 92 50"/><path d="M140 150c6-16 38-26 76-26s70 10 76 26"/>
+            <path d="M132 120V64M300 120V64"/><rect x="124" y="56" width="16" height="8" rx="2"/><rect x="292" y="56" width="16" height="8" rx="2"/>
+            <rect x="326" y="96" width="92" height="70"/><path d="M322 96h100l-6-12h-88z"/>
+            <path d="M338 166v-28a8 8 0 0 1 16 0v28M364 166v-28a8 8 0 0 1 16 0v28M390 166v-28a8 8 0 0 1 16 0v28"/>
+            <rect x="432" y="74" width="96" height="92"/><path d="M432 98h96M432 122h96M432 146h96M456 74v92M480 74v92M504 74v92"/>
+            <rect x="540" y="104" width="62" height="40" rx="3"/><path d="M552 166v-22M590 166v-22"/><path d="M612 166V58l14 10v98"/>
+            <path d="M0 166h640"/>
+          </g>
+          <g fill="#5fd38d" opacity=".55">
+            <circle cx="20" cy="84" r="1.6"/><circle cx="30" cy="100" r="1.6"/><circle cx="20" cy="118" r="1.6"/><circle cx="60" cy="58" r="1.6"/><circle cx="60" cy="80" r="1.6"/><circle cx="66" cy="104" r="1.6"/><circle cx="94" cy="104" r="1.6"/><circle cx="96" cy="126" r="1.6"/>
+            <circle cx="132" cy="60" r="2.2"/><circle cx="300" cy="60" r="2.2"/><circle cx="571" cy="124" r="2"/>
+          </g>
+        </svg><h1>${s('hub_title', { c })}</h1><p class="muted">${s('hub_sub', { c })}</p>
         <form class="search-box hub-search" action="#/search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input name="q" type="search" placeholder="${s('search_ph')}" aria-label="${s('search')}" autocomplete="off"></form></section>
       <div class="hub-grid">

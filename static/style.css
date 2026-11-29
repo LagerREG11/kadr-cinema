@@ -1055,3 +1055,39 @@ body.kids .logo-mark { background: linear-gradient(135deg, #ffcf5c, #ff7ab6); }
 .offline-bar[hidden] { display: none; }
 @media (max-width: 760px) { .install-chip { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 @media (display-mode: standalone) { .top { padding-top: env(safe-area-inset-top); } }
+
+/* ===== Фон «Сцена» в фирменном зелёном: бархатный занавес по краям и мягкий прожектор сверху ===== */
+body::before, body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  background:
+    radial-gradient(720px 520px at 50% -14%, rgba(205, 255, 225, .13), transparent 66%),
+    radial-gradient(900px 420px at 50% 115%, rgba(95, 211, 141, .08), transparent 70%),
+    linear-gradient(90deg, rgba(22, 96, 56, .62) 0%, rgba(22, 96, 56, .18) 8%, rgba(22, 96, 56, 0) 15%,
+                    rgba(22, 96, 56, 0) 85%, rgba(22, 96, 56, .18) 92%, rgba(22, 96, 56, .62) 100%),
+    linear-gradient(180deg, #0a120e 0%, #0b0a0c 70%);
+}
+/* складки занавеса: тёмные и светлые полосы только по краям */
+body::after {
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .32) 0 6px, rgba(160, 255, 200, .035) 6px 14px);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 14%, transparent 86%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, transparent 14%, transparent 86%, #000 100%);
+}
+body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255, 196, 0, .16), transparent 62%), radial-gradient(760px 520px at 102% -4%, rgba(95, 211, 141, .14), transparent 60%), #0b0a0c; }
+.hub-hero { position: relative; }
+.hub-hero > :not(.hub-sky) { position: relative; z-index: 1; }
+.hub-sky { position: absolute; right: 0; bottom: -6px; width: min(56%, 620px); height: auto; opacity: .55; pointer-events: none; }
+.hub-hero h1 { background: linear-gradient(90deg, #ffffff 0%, #e6fff0 45%, #9ff0c2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hub-card { box-shadow: 0 10px 30px rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .05); }
+.hc-soon { background: linear-gradient(135deg, rgba(124, 77, 255, .14), rgba(95, 211, 141, .08)), repeating-linear-gradient(45deg, #17161a 0 12px, #1c1b20 12px 24px); }
+@media (max-width: 760px) {
+  .hub-sky { position: relative; display: block; width: 100%; right: auto; bottom: auto; margin: 4px 0 -8px; opacity: .4; }
+  /* на телефоне занавес уже, чтобы не мешал контенту */
+  body::before { background:
+    radial-gradient(520px 420px at 50% -14%, rgba(205, 255, 225, .12), transparent 66%),
+    linear-gradient(90deg, rgba(22, 96, 56, .55) 0%, rgba(22, 96, 56, 0) 7%, rgba(22, 96, 56, 0) 93%, rgba(22, 96, 56, .55) 100%),
+    linear-gradient(180deg, #0a120e 0%, #0b0a0c 70%); }
+  body::after { -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 7%, transparent 93%, #000 100%); mask-image: linear-gradient(90deg, #000 0%, transparent 7%, transparent 93%, #000 100%); }
+}
+@media print { body::before, body::after { display: none; } }
+/* узкий телефон: в шапке не помещается значок поиска — поиск остаётся на главной */
+@media (max-width: 430px) { .search-btn { display: none; } }
