@@ -9,7 +9,7 @@
       step1: 'Орын таңдау', step2: '3D көрініс', step3: 'Төлем', pick: 'Схемадан орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.',
       v3d: '3D көрініс', buy: 'Сатып алу · {p}', none: 'Орын таңдалмады', approx: 'Зал схемасы театрдың ресми 3D-туры бойынша шамамен жасалған.',
       front: '1–5 қатар', parter_z: '6–10 қатар', amfi_z: '11–16 қатар', amfi_back: '17–22 қатар', taken: 'Бос емес', chosen: 'Таңдалды',
-      to_stage: 'сахнаға дейін', height: 'сахнадан биік', angle: 'бүйірлік бұрыш', pay_title: 'Төлем', done: 'Билет дайын!', my: 'Театр билеттері',
+      to_stage: 'сахнаға дейін', compare: 'Орындарды салыстыру:', height: 'сахнадан биік', angle: 'бүйірлік бұрыш', pay_title: 'Төлем', done: 'Билет дайын!', my: 'Театр билеттері',
       hub: 'Драма театры', hub_d: 'Н. Бекежанов театры: афиша, зал схемасы, 3D орыннан көрініс',
     },
     ru: {
@@ -18,7 +18,7 @@
       step1: 'Выбор места', step2: 'Вид в 3D', step3: 'Оплата', pick: 'Нажмите на место на схеме (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.',
       v3d: 'Вид в 3D', buy: 'Купить · {p}', none: 'Места не выбраны', approx: 'Схема зала приблизительная, по официальному 3D-туру театра.',
       front: 'ряды 1–5', parter_z: 'ряды 6–10', amfi_z: 'ряды 11–16', amfi_back: 'ряды 17–22', taken: 'Занято', chosen: 'Выбрано',
-      to_stage: 'до сцены', height: 'выше сцены', angle: 'угол сбоку', pay_title: 'Оплата', done: 'Билет готов!', my: 'Билеты в театр',
+      to_stage: 'до сцены', compare: 'Сравнить места:', height: 'выше сцены', angle: 'угол сбоку', pay_title: 'Оплата', done: 'Билет готов!', my: 'Билеты в театр',
       hub: 'Драмтеатр', hub_d: 'Театр Бекежанова: афиша, схема зала, вид с места в 3D',
     },
   };
@@ -135,11 +135,14 @@
           <button class="icon-btn mini-open" aria-label="${K().t('sheet_show')}"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
         <div class="sheet-body"><div class="sheet-head"><div><span class="kicker">${s(r <= 10 ? 'parter' : 'amfi')}</span><h2>${s('row')} ${r} · ${s('seat')} ${k}</h2><span class="sub">${esc(L(info.show.play.title))} · ${money(row.price)}</span></div></div>
         <div class="stats"><div class="stat"><b>${inf.dist.toFixed(1)} м</b><span>${s('to_stage')}</span></div><div class="stat"><b>${inf.height.toFixed(1)} м</b><span>${s('height')}</span></div><div class="stat"><b>${inf.angle}°</b><span>${s('angle')}</span></div></div>
+        ${picked.length > 1 ? `<div class="cmp"><small class="muted">${s('compare')}</small><div class="th-chips">${picked.map((p) => `<button class="chip${p === id ? ' on' : ''}" data-cmp="${p}">${label(p)}</button>`).join('')}</div></div>` : ''}
         <div class="sheet-actions"><button class="btn btn-green" data-act="buy">${s('buy', { p: money(total()) })}</button></div></div></div>`;
       document.body.append(view); document.body.classList.add('no-scroll');
       const close = () => { window.Theatre3D.close(); view.remove(); document.body.classList.remove('no-scroll'); redraw(); };
       view.querySelector('.view-close').addEventListener('click', close);
       view.querySelector('[data-act="buy"]').addEventListener('click', () => { close(); payForm(); });
+      // сравнение мест: переключиться на другое выбранное место
+      view.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.cmp !== id) { window.Theatre3D.close(); view.remove(); document.body.classList.remove('no-scroll'); open3D(b.dataset.cmp); } }));
       view.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
       const sheet = view.querySelector('.sheet'), hb = view.querySelector('.handle-btn');
       const setMin = (min) => {
@@ -149,7 +152,7 @@
         try { localStorage.setItem('thSheetMin', min ? '1' : '0'); } catch (e) { /* ignore */ }
       };
       let sw = null;
-      sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-act]')) return; sw = { y: e.clientY, moved: false }; });
+      sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-act], [data-cmp]')) return; sw = { y: e.clientY, moved: false }; });
       sheet.addEventListener('pointermove', (e) => { if (sw && Math.abs(e.clientY - sw.y) > 8) sw.moved = true; });
       sheet.addEventListener('pointerup', (e) => {
         if (!sw) return;
@@ -207,7 +210,7 @@
       <p><b>🎭 ${esc(L(ticket.show.play.title))}</b><br><span class="muted">${fmtDay(ticket.show.date)} · ${ticket.show.time} · ${esc(L(data ? data.theatre.name : ticket.show.play.author))}</span></p>
       <p>${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
       <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div>
-      ${big ? '<div class="t-qr"><div></div></div>' : ''}</div>`;
+      ${big ? `<div class="t-qr"><div></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}</div>`;
   }
 
   // «Билеттерім»: добавить билеты в театр

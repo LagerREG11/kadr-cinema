@@ -11,7 +11,7 @@
       from: '{p} бастап', choose_sector: 'Секторды таңдаңыз', sector: 'Сектор', row: 'Қатар', seat: 'Орын', free: 'бос',
       v3d: '3D көрініс', buy: 'Сатып алу · {p}', pick_seats: 'Орын таңдаңыз (6-ға дейін)', approx: 'Схема шамамен: ресми секторлар жарияланбаған.',
       pay_title: 'Төлем', done: 'Билет дайын!', to_pitch: 'алаң ортасына дейін', height: 'биіктігі', angle: 'көру бұрышы', back: 'Артқа',
-      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
+      vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа артында', away: 'Қонақтар', my: 'Стадион билеттері', search: 'Іздеу', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Фильмнің, команданың, спектакльдің немесе ТРЦ атауын жазыңыз.', search_none: 'Ештеңе табылмады', loading: 'Жүктелуде…', step_sector: 'Сектор', step_seat: 'Орын', field: 'АЛАҢ', pick_hint: 'Орынды басыңыз (6-ға дейін). Таңдалған орынды басып, 3D-де көріңіз.', taken_w: 'Бос емес', chosen_w: 'Таңдалды', none_w: 'Орын таңдалмады', compare: 'Орындарды салыстыру:', lodge: 'Ложа', west: 'Батыс', upper: 'Жоғарғы ярус (C)', lower: 'Төменгі ярус (B)', premium: 'Премиум (A)', A: 'Премиум, төменгі ярус', B: 'Төменгі ярус', C: 'Жоғарғы ярус', arena_d: 'Мұз аренасы: хоккей, A/B/C секторлары, 3D орыннан көрініс', arena_note: 'Секторлар арена картасы бойынша; орын саны шамамен.', stage_ice: 'МҰЗ АЛАҢЫ', main_entrance: 'Басты кіреберіс', central_d: 'Стадион: «Қайрат» матчтары, 60 сектор, 3D трибунадан көрініс', oval_note: 'Секторлар стадионның ресми картасы бойынша; орын саны шамамен.',
       W: 'Батыс трибуна', E: 'Шығыс трибуна', N: 'Солтүстік трибуна', S: 'Оңтүстік трибуна',
     },
     ru: {
@@ -22,7 +22,7 @@
       from: 'от {p}', choose_sector: 'Выберите сектор', sector: 'Сектор', row: 'Ряд', seat: 'Место', free: 'свободно',
       v3d: 'Вид в 3D', buy: 'Купить · {p}', pick_seats: 'Выберите места (до 6)', approx: 'Схема приблизительная: официальные секторы не опубликованы.',
       pay_title: 'Оплата', done: 'Билет готов!', to_pitch: 'до центра поля', height: 'высота', angle: 'угол обзора', back: 'Назад',
-      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
+      vip: 'VIP', center: 'Центр', side: 'Боковой', east: 'Восток', end: 'За воротами', away: 'Гостевой', my: 'Билеты на стадион', search: 'Поиск', search_ph: 'Фильм, команда, спектакль, ТРЦ…', search_hint: 'Введите название фильма, команды, спектакля или ТРЦ.', search_none: 'Ничего не найдено', loading: 'Загрузка…', step_sector: 'Сектор', step_seat: 'Место', field: 'ПОЛЕ', pick_hint: 'Нажмите на место (до 6). Нажмите на выбранное место, чтобы посмотреть в 3D.', taken_w: 'Занято', chosen_w: 'Выбрано', none_w: 'Места не выбраны', compare: 'Сравнить места:', lodge: 'Ложа', west: 'Запад', upper: 'Верхний ярус (C)', lower: 'Нижний ярус (B)', premium: 'Премиум (A)', A: 'Премиум, нижний ярус', B: 'Нижний ярус', C: 'Верхний ярус', arena_d: 'Ледовая арена: хоккей, секторы A/B/C, вид с места в 3D', arena_note: 'Секторы — по карте арены; число мест приблизительное.', stage_ice: 'ЛЁД', main_entrance: 'Главный вход', central_d: 'Стадион: матчи «Кайрата», 60 секторов, вид с трибуны в 3D', oval_note: 'Секторы — по официальной карте стадиона; число мест приблизительное.',
       W: 'Западная трибуна', E: 'Восточная трибуна', N: 'Северная трибуна', S: 'Южная трибуна',
     },
   };
@@ -72,7 +72,9 @@
     const c = cityName(city) || 'Қызылорда';
     const local = city === 'kzo'; // стадион и театр пока есть только в Кызылорде
     page.innerHTML = `
-      <section class="hub-hero"><h1>${s('hub_title', { c })}</h1><p class="muted">${s('hub_sub', { c })}</p></section>
+      <section class="hub-hero"><h1>${s('hub_title', { c })}</h1><p class="muted">${s('hub_sub', { c })}</p>
+        <form class="search-box hub-search" action="#/search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input name="q" type="search" placeholder="${s('search_ph')}" aria-label="${s('search')}" autocomplete="off"></form></section>
       <div class="hub-grid">
         ${(MALLS[city] || []).map((m) => `<a class="hub-card hc-photo" href="#/cinema" data-mall="${m.id}" style="--img:url('${m.img}'); --pos: ${m.pos || 'center'}">
           <span class="hc-tag">${s('cinema')}</span><b>${K().esc(m.name)}</b>
@@ -90,6 +92,7 @@
         <div class="hub-card hc-soon"><span class="hc-art">✨</span><b>${s('soon')}</b><small>${local ? s('soon_d') : s('soon_city', { c })}</small></div>
       </div>`;
     page.querySelectorAll('[data-mall]').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('mall', a.dataset.mall); } catch (e) { /* ignore */ } }));
+    page.querySelector('.hub-search').addEventListener('submit', (e) => { e.preventDefault(); location.hash = `#/search?q=${encodeURIComponent(e.target.q.value)}`; });
   };
 
   // ---------- Стадион: матчи ----------
@@ -199,46 +202,83 @@
     const d = await load(`id=${STADIUM_BY_PREFIX[mid[0]] || 'kaisar'}`);
     const M3 = module3d(d);
     let info = await api(`/stadium/matches/${mid}`);
-    let secId = null, taken = new Set(), picked = [];
+    let secId = null, taken = new Set(), picked = [], step = 1;
+    let zoom = (() => { try { return Number(localStorage.getItem('stZoom')) || 0; } catch (e) { return 0; } })();
+    const label = (id) => `${s('row')} ${id.split('-')[0]} · ${s('seat')} ${id.split('-')[1]}`;
+    const seatGrid = (sec) => {
+      // дальний ряд сверху, первый ряд — у поля (снизу)
+      const rows = Array.from({ length: sec.rows }, (_, ri) => {
+        const r = sec.rows - ri;
+        const cells = Array.from({ length: sec.seats }, (_, k) => {
+          const id = `${r}-${k + 1}`, tk = taken.has(id), on = picked.includes(id);
+          return `<button class="tseat${tk ? ' tk' : ''}${on ? ' on' : ''}" style="--c:${SECT_COL[sec.kind]}" data-seat="${id}" ${tk ? 'disabled' : ''}
+            aria-label="${s('row')} ${r}, ${s('seat')} ${k + 1}" title="${s('row')} ${r} · ${s('seat')} ${k + 1} · ${money(sec.price)}">${k + 1}</button>`;
+        }).join('');
+        return `<div class="trow"><span class="trl">${r}</span><div class="tblock">${cells}</div><span class="trl">${r}</span></div>`;
+      }).join('');
+      return `<div class="th-scroll"><div class="th-hall" style="--sz:${Math.round(20 * (zoom || 1))}px">${rows}
+        <div class="th-stage st-field">${d.stadium.shape === 'arena' ? s('stage_ice') : s('field')}</div></div></div>`;
+    };
     const draw = async () => {
       const sec = secId && d.sectors.find((x) => x.id === secId);
+      const total = sec ? sec.price * picked.length : 0;
       page.innerHTML = `
         <a class="back" href="${d.stadium.id === 'arena' ? '#/arena' : '#/stadium'}">‹ ${s('back')}</a>
         <h1>${esc(info.match.home)} — ${esc(info.match.away)}</h1>
         <p class="muted">${fmtDay(info.match.date)} · ${info.match.time} · ${esc(L(d.stadium.name))}</p>
+        <ol class="th-steps"><li class="${!sec ? 'on' : 'ok'}"><span>1</span>${s('step_sector')}</li><li class="${sec && step < 3 ? 'on' : step >= 3 ? 'ok' : ''}"><span>2</span>${s('step_seat')}</li><li class="${step === 3 ? 'on' : ''}"><span>3</span>${s('pay_title')}</li></ol>
         <h3>${s('choose_sector')}</h3>
         ${d.stadium.shape === 'oval' ? ovalMap(d, info.sold, secId) : d.stadium.shape === 'arena' ? arenaMap(d, info.sold, secId) : sectorMap(d, info.sold, secId)}
         <div class="st-legend">${[...new Set(d.sectors.map((x) => x.kind))].map((k) => `<span><i style="background:${SECT_COL[k]}"></i>${s(k)} · ${money(d.sectors.find((x) => x.kind === k).price)}</span>`).join('')}</div>
         <p class="small muted">${({ oval: s('oval_note'), arena: s('arena_note') })[d.stadium.shape] || s('approx')}</p>
-        ${sec ? `<section class="card st-seats"><h3>${s('sector')} ${sec.id} · ${s(sec.stand)} · ${money(sec.price)}</h3><p class="small muted">${s('pick_seats')}</p>
-          <div class="st-grid" style="--n:${sec.seats}">${Array.from({ length: sec.rows }, (_, ri) => {
-            const r = sec.rows - ri;
-            return `<span class="st-rl">${r}</span>` + Array.from({ length: sec.seats }, (_, k) => {
-              const id = `${r}-${k + 1}`; const tk = taken.has(id); const on = picked.includes(id);
-              return `<button class="sseat${tk ? ' tk' : ''}${on ? ' on' : ''}" data-seat="${id}" ${tk ? 'disabled' : ''} aria-label="${s('row')} ${r}, ${s('seat')} ${k + 1}"></button>`;
-            }).join('');
-          }).join('')}</div>
-          <div class="st-bar"><span>${picked.length ? picked.map((p) => `${s('row')} ${p.split('-')[0]}/${p.split('-')[1]}`).join(', ') : '—'}</span>
-            <button class="btn btn-ghost-b btn-sm" id="st3d" ${picked.length ? '' : 'disabled'}>${s('v3d')}</button>
-            <button class="btn btn-green btn-sm" id="stBuy" ${picked.length ? '' : 'disabled'}>${s('buy', { p: money(sec.price * picked.length) })}</button></div>
-        </section>` : ''}
+        ${sec ? `<section class="card th-map st-seats"><h3>${s('sector')} ${sec.id} · ${s(sec.stand)} · ${money(sec.price)}</h3>
+          <p class="small muted">${s('pick_hint')}</p>
+          <div class="th-zoom"><button class="icon-btn" data-z="-1" aria-label="−">−</button><button class="icon-btn" data-z="1" aria-label="+">+</button></div>
+          ${seatGrid(sec)}
+          <div class="st-legend"><span><i style="background:${SECT_COL[sec.kind]}"></i>${s('free')}</span><span><i class="lg-tk"></i>${s('taken_w')}</span><span><i class="lg-on"></i>${s('chosen_w')}</span></div>
+        </section>
+        <div class="th-bar">
+          <div class="th-chips">${picked.length ? picked.map((id) => `<button class="chip" data-chip="${id}">${sec.id} · ${label(id)} · 3D</button>`).join('') : `<span class="muted small">${s('none_w')}</span>`}</div>
+          <div class="th-actions"><button class="btn btn-ghost-b btn-sm" id="st3d" ${picked.length ? '' : 'disabled'}>${s('v3d')}</button>
+          <button class="btn btn-green btn-sm" id="stBuy" ${picked.length ? '' : 'disabled'}>${s('buy', { p: money(total) })}</button></div>
+        </div>` : ''}
         <div id="stPay"></div>`;
       page.querySelectorAll('[data-sec]').forEach((g) => g.addEventListener('click', async () => {
-        secId = g.dataset.sec; picked = [];
+        secId = g.dataset.sec; picked = []; step = 2;
         taken = new Set((await api(`/stadium/matches/${mid}/sectors/${secId}`)).taken);
-        await draw(); page.querySelector('.st-seats').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        await draw(); fit();
+        page.querySelector('.st-seats').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }));
       page.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => {
         const id = b.dataset.seat;
         if (picked.includes(id)) picked = picked.filter((x) => x !== id);
-        else if (picked.length < 6) picked.push(id); else return;
-        const y = window.scrollY; draw().then(() => window.scrollTo(0, y));
+        else if (picked.length < 6) picked.push(id); else { toast(s('pick_seats')); return; }
+        step = 2; redraw();
       }));
-      const b3 = page.querySelector('#st3d'); if (b3) b3.addEventListener('click', () => open3D(sec));
-      const bb = page.querySelector('#stBuy'); if (bb) bb.addEventListener('click', () => payForm(sec));
+      page.querySelectorAll('[data-chip]').forEach((b) => b.addEventListener('click', () => open3D(sec, b.dataset.chip)));
+      page.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => {
+        zoom = Math.min(1.8, Math.max(0.6, (zoom || 1) + Number(b.dataset.z) * 0.15));
+        try { localStorage.setItem('stZoom', String(zoom)); } catch (e) { /* ignore */ }
+        redraw();
+      }));
+      const b3 = page.querySelector('#st3d'); if (b3) b3.addEventListener('click', () => open3D(sec, picked[picked.length - 1]));
+      const bb = page.querySelector('#stBuy'); if (bb) bb.addEventListener('click', () => { step = 3; redraw(); payForm(sec); });
     };
-    const open3D = (sec) => {
-      const [r, k] = picked[picked.length - 1].split('-').map(Number);
+    const redraw = () => {
+      const y = window.scrollY, sc = page.querySelector('.th-scroll'), sl = sc ? sc.scrollLeft : 0;
+      draw(); window.scrollTo(0, y);
+      const sc2 = page.querySelector('.th-scroll'); if (sc2) sc2.scrollLeft = sl;
+    };
+    // без сохранённого масштаба — вписать сектор в ширину экрана
+    const fit = () => {
+      let saved = 0; try { saved = Number(localStorage.getItem('stZoom')) || 0; } catch (e) { /* ignore */ }
+      const sc = page.querySelector('.th-scroll');
+      if (!saved && sc && sc.scrollWidth > sc.clientWidth) { zoom = Math.max(0.6, Math.floor((sc.clientWidth / sc.scrollWidth) * 100) / 100); redraw(); }
+      const sc2 = page.querySelector('.th-scroll'); if (sc2) sc2.scrollLeft = (sc2.scrollWidth - sc2.clientWidth) / 2;
+    };
+    const open3D = (sec, id) => {
+      const [r, k] = id.split('-').map(Number);
+      step = Math.max(step, 2);
       const inf = M3.info(sec, r, k);
       const view = document.createElement('section');
       view.className = 'view';
@@ -247,10 +287,12 @@
         <div class="sheet-mini"><div class="mini-txt"><b>${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}</b><span>${inf.dist.toFixed(0)} м · ${money(sec.price)}</span></div>
           <button class="icon-btn mini-open" aria-label="${K().t('sheet_show')}"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
         <div class="sheet-body"><div class="sheet-head"><div><span class="kicker">${s(sec.stand)}</span><h2>${s('sector')} ${sec.id} · ${s('row')} ${r} · ${s('seat')} ${k}</h2><span class="sub">${s(sec.kind)} · ${money(sec.price)}</span></div></div>
-        <div class="stats"><div class="stat"><b>${inf.dist.toFixed(0)} м</b><span>${s('to_pitch')}</span></div><div class="stat"><b>${inf.height.toFixed(1)} м</b><span>${s('height')}</span></div><div class="stat"><b>${inf.angle}°</b><span>${s('angle')}</span></div></div></div></div>`;
+        <div class="stats"><div class="stat"><b>${inf.dist.toFixed(0)} м</b><span>${s('to_pitch')}</span></div><div class="stat"><b>${inf.height.toFixed(1)} м</b><span>${s('height')}</span></div><div class="stat"><b>${inf.angle}°</b><span>${s('angle')}</span></div></div>
+        ${picked.length > 1 ? `<div class="cmp"><small class="muted">${s('compare')}</small><div class="th-chips">${picked.map((p) => `<button class="chip${p === id ? ' on' : ''}" data-cmp="${p}">${label(p)}</button>`).join('')}</div></div>` : ''}</div></div>`;
       document.body.append(view); document.body.classList.add('no-scroll');
       const close = () => { M3.close(); view.remove(); document.body.classList.remove('no-scroll'); };
-      view.querySelector('.view-close').addEventListener('click', close);
+      view.querySelector('.view-close').addEventListener('click', () => { close(); redraw(); });
+      view.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.cmp !== id) { close(); open3D(sec, b.dataset.cmp); } }));
       // карточку можно свернуть (полоска / свайп вниз) и вернуть обратно (нажатие / свайп вверх)
       const sheet = view.querySelector('.sheet'), hb = view.querySelector('.handle-btn');
       const setMin = (min) => {
@@ -260,7 +302,7 @@
         try { localStorage.setItem('stSheetMin', min ? '1' : '0'); } catch (e) { /* приватный режим */ }
       };
       let sw = null;
-      sheet.addEventListener('pointerdown', (e) => { sw = { y: e.clientY, moved: false }; });
+      sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-cmp]')) return; sw = { y: e.clientY, moved: false }; });
       sheet.addEventListener('pointermove', (e) => { if (sw && Math.abs(e.clientY - sw.y) > 8) sw.moved = true; });
       sheet.addEventListener('pointerup', (e) => {
         if (!sw) return;
@@ -295,7 +337,7 @@
           box.innerHTML = `<div class="ticket big"><div class="success"><span class="check">✓</span><h2>${s('done')}</h2></div>
             <p><b>${esc(ticket.match.home)} — ${esc(ticket.match.away)}</b><br><span class="muted">${fmtDay(ticket.match.date)} · ${ticket.match.time}</span></p>
             <p>${s('sector')} ${ticket.sector}: ${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
-            <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div><div class="t-qr"><div id="stqr"></div></div></div>`;
+            <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div><div class="t-qr"><div id="stqr"></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div></div>`;
           if (window.QRCode) new QRCode(box.querySelector('#stqr'), { text: `KAISAR:${ticket.code}`, width: 160, height: 160 });
           info = await api(`/stadium/matches/${mid}`); picked.forEach((p) => taken.add(p)); picked = [];
         } catch (err) { f.querySelector('.form-err').textContent = errMsg(err); }
@@ -303,6 +345,51 @@
       box.scrollIntoView({ behavior: 'smooth' });
     };
     await draw();
+  };
+
+  // ---------- Поиск по всему сайту: фильмы, матчи, спектакли, ТРЦ, площадки ----------
+  window.SearchPage = async function SearchPage(page, q) {
+    const { api, esc, L, fmtDay, S, cityName } = K();
+    page.className = 'mid';
+    const q0 = (q && q.get('q')) || '';
+    page.innerHTML = `
+      <a class="back" href="#/">‹ 3D Ticket</a>
+      <h1>${s('search')}</h1>
+      <label class="search-box"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="sq" type="search" value="${esc(q0)}" placeholder="${s('search_ph')}" autocomplete="off" aria-label="${s('search')}"></label>
+      <div id="sres" class="sres"><p class="muted">${s('loading')}</p></div>`;
+    const safe = (p) => p.catch(() => null);
+    const [kai, cen, are, th] = await Promise.all([safe(load('id=kaisar')), safe(load('id=central')), safe(load('id=arena')), safe(api('/theatre'))]);
+    const items = [];
+    (S.cat ? S.cat.movies : []).forEach((m) => items.push({ ico: '🎬', title: L(m.title), sub: `${s('cinema')} · ${L(m.genre) || ''}`, href: `#/movie/${m.id}`, text: `${L(m.title)} ${m.title.kk || ''} ${m.title.ru || ''} ${L(m.genre) || ''}` }));
+    [kai, cen, are].filter(Boolean).forEach((d) => d.matches.forEach((m) => items.push({
+      ico: d.stadium.id === 'arena' ? '🏒' : '⚽', title: `${m.home} — ${m.away}`, sub: `${fmtDay(m.date)} · ${m.time} · ${L(d.stadium.name)} · ${cityName(d.stadium.city_id)}`,
+      href: `#/stadium/${m.id}`, text: `${m.home} ${m.away} ${d.stadium.name.kk} ${d.stadium.name.ru} ${cityName(d.stadium.city_id)} футбол хоккей матч`,
+    })));
+    if (th) th.shows.forEach((x) => items.push({ ico: '🎭', title: L(x.play.title), sub: `${fmtDay(x.date)} · ${x.time} · ${L(x.play.author)} · ${L(th.theatre.name)}`,
+      href: `#/theatre/${x.id}`, text: `${x.play.title.kk} ${x.play.title.ru} ${x.play.author.kk} ${x.play.author.ru} ${L(x.play.genre)} театр спектакль` }));
+    Object.entries(MALLS).forEach(([city, list]) => list.forEach((m) => items.push({ pri: 0, ico: '🛍️', title: m.name, sub: `${s('cinema')} · ${L(m.addr)}`, href: '#/cinema', mall: m.id, city,
+      text: `${m.name} ${m.addr.kk} ${m.addr.ru} ТРЦ кино кинотеатр` })));
+    [[kai, '#/stadium'], [cen, '#/stadium'], [are, '#/arena']].filter(([d]) => d).forEach(([d, href]) => items.push({ pri: 0, ico: '🏟️', title: L(d.stadium.name), sub: L(d.stadium.city), href, city: d.stadium.city_id,
+      text: `${d.stadium.name.kk} ${d.stadium.name.ru} ${d.stadium.city.kk} ${d.stadium.city.ru} стадион арена` }));
+    if (th) items.push({ pri: 0, ico: '🎭', title: L(th.theatre.name), sub: L(th.theatre.address), href: '#/theatre', city: 'kzo', text: `${th.theatre.full.kk} ${th.theatre.full.ru} театр` });
+    const norm = (x) => String(x || '').toLowerCase().replace(/ё/g, 'е');
+    const box = page.querySelector('#sres'), input = page.querySelector('#sq');
+    const render = () => {
+      const words = norm(input.value).split(/\s+/).filter(Boolean);
+      if (!words.length) { box.innerHTML = `<p class="muted">${s('search_hint')}</p>`; return; }
+      const found = items.filter((it) => { const t = norm(it.text + ' ' + it.title); return words.every((w) => t.includes(w)); }).sort((a, b) => (a.pri ?? 1) - (b.pri ?? 1)).slice(0, 40);
+      box.innerHTML = found.length ? found.map((it, i) => `<a class="sres-item" href="${it.href}" data-i="${i}"><span class="sres-ico">${it.ico}</span><span><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span></a>`).join('')
+        : `<p class="muted">${s('search_none')}</p>`;
+      box.querySelectorAll('[data-i]').forEach((a) => a.addEventListener('click', () => {
+        const it = found[Number(a.dataset.i)];
+        try { if (it.mall) localStorage.setItem('mall', it.mall); } catch (e) { /* ignore */ }
+        // выбрать город площадки, чтобы открылась нужная
+        if (it.city && it.city !== (S.city || (S.cat && S.cat.default_city))) { S.city = it.city; S.sched = {}; try { localStorage.setItem('kadr-city', JSON.stringify(it.city)); } catch (e) { /* ignore */ } }
+      }));
+    };
+    input.addEventListener('input', () => { history.replaceState(null, '', `#/search?q=${encodeURIComponent(input.value)}`); render(); });
+    render(); input.focus();
   };
   window.StadiumTX = s;
 })();

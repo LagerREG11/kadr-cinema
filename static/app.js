@@ -1045,7 +1045,7 @@
         ${b.bonus_used ? `<span>${t('bonus_line')}: −${money(b.bonus_used)}</span>` : ''}
         ${b.gift_used ? `<span>${t('gift_line')}: −${money(b.gift_used)}</span>` : ''}
         ${b.bonus_earned ? `<span class="earn">+${b.bonus_earned} ${t('bonus_word')}</span>` : ''}</div>` : ''}
-      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}</div>` : ''}
+      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
     </div>`;
   }
 
@@ -1085,7 +1085,7 @@
       <div class="t-top"><span class="t-ico">${ico}</span><div><h3>${title}</h3><p class="muted">${line}</p></div></div>
       <ul class="t-seats">${seats}</ul>
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(x.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(x.total)}</b></div></div>
-      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div></div>
+      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
     </div>`;
   }
 
@@ -1368,6 +1368,7 @@
     [/^\/theatre\/(t\d{8}-\d{4})$/, (p, sid) => window.TheatreShowPage(p, sid)],
     [/^\/stadium\/([mch]\d{8})$/, (p, mid) => window.StadiumMatchPage(p, mid)],
     [/^\/arena$/, (p) => window.StadiumPage(p, 'id=arena')],
+    [/^\/search$/, (p, q) => window.SearchPage(p, q)],
     [/^\/movie\/(\d+)$/, pageMovie],
     [/^\/session\/([\w-]+)$/, pageSession],
     [/^\/checkout$/, pageCheckout],
@@ -1438,6 +1439,17 @@
   </defs></svg>`);
 
   // общие функции для admin.js
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-print]');
+    if (!b) return;
+    const tk = b.closest('.ticket');
+    if (!tk) return;
+    tk.classList.add('print-me'); document.body.classList.add('printing');
+    const done = () => { tk.classList.remove('print-me'); document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1500);
+  });
   window.KADR = { api, S, t, L, esc, money, cityName, toast, poster, fmtDay, movieById, langLabel, errMsg, fresh, reloadCatalog, $, $$ };
 
   (async () => {

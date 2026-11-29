@@ -1007,3 +1007,31 @@ body.kids .logo-mark { background: linear-gradient(135deg, #ffcf5c, #ff7ab6); }
 .t-qr.small img, .t-qr.small canvas { background: #fff; padding: 6px; border-radius: 8px; }
 .st-oval text { font-size: 7.5px; }
 .st-oval .st-stand { font-size: 9px; }
+
+.st-field { margin: 14px 0 0; border-radius: 60% 60% 0 0 / 22px 22px 0 0; background: linear-gradient(#2f8a3c, #1f6a2a); color: #e8f5e9; }
+.cmp { margin-top: 12px; }
+.cmp .th-chips { margin-top: 6px; }
+.chip.on { background: var(--green); color: #0b1f13; }
+
+.t-print { margin-top: 12px; }
+@media print {
+  body.printing > *:not(main), body.printing .top, body.printing .tabbar, body.printing .foot { display: none !important; }
+  body.printing main * { visibility: hidden; }
+  body.printing .print-me, body.printing .print-me * { visibility: visible; }
+  body.printing .print-me { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; box-shadow: none; border: 1px solid #999; }
+  body.printing .print-me .muted, body.printing .print-me small { color: #333 !important; }
+  body.printing .print-me .t-print { display: none !important; }
+  body.printing { background: #fff !important; }
+}
+
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 4px 12px; margin: 10px 0 14px; }
+.search-box .ico { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; flex: none; }
+.search-box input { flex: 1; background: transparent; border: 0; color: inherit; font-size: 16px; padding: 10px 0; outline: none; min-width: 0; }
+.hub-search { max-width: 560px; }
+.search-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.sres { display: flex; flex-direction: column; gap: 6px; }
+.sres-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card); }
+.sres-item:hover { background: var(--card-2); }
+.sres-item b { display: block; }
+.sres-item small { color: var(--muted); }
+.sres-ico { font-size: 24px; width: 32px; text-align: center; flex: none; }
