@@ -52,7 +52,7 @@
       <div class="ck-cam"><video id="ckVideo" playsinline muted></video><div class="ck-frame"></div><p class="ck-hint">${s('hint')}</p></div>
       <div class="ck-btns"><button class="btn btn-green" id="ckStart">📷 ${s('start')}</button><button class="btn btn-ghost-b" id="ckStop" hidden>${s('stop')}</button></div>
       <div id="ckResult" class="ck-result" hidden></div>
-      <form class="card aform" id="ckForm" novalidate><label class="field"><span>${s('manual')}</span><input name="code" autocapitalize="characters" autocomplete="off" placeholder="HC70FC0"></label>
+      <form class="card aform" id="ckForm" novalidate><label class="field"><span>${s('manual')}</span><input name="code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="HC70FC0"></label>
         <button class="btn btn-ghost-b" type="submit">${s('check')}</button></form>`;
     const video = page.querySelector('#ckVideo'), box = page.querySelector('#ckResult');
     const refreshToday = async () => { try { const r = await api('/checkin/stats'); page.querySelector('#ckToday').textContent = s('today', { n: r.today }); } catch (e) { /* ignore */ } };

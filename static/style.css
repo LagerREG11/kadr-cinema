@@ -1122,3 +1122,11 @@ body.kids::before { background: radial-gradient(900px 520px at 6% -8%, rgba(255,
 
 .push-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin: 6px 0 14px; border-radius: 16px; background: rgba(95, 211, 141, .1); border: 1px solid rgba(95, 211, 141, .25); font-size: 14px; }
 .push-card span { flex: 1; min-width: 200px; }
+
+@media (max-width: 760px) {
+  .ck-cam { aspect-ratio: 3 / 4; max-width: none; border-radius: 16px; }
+  .ck-frame { inset: 22% 14%; }
+  .ck-btns .btn { flex: 1; padding: 14px; font-size: 16px; }
+  .ck-result { max-width: none; }
+  .ck-big { font-size: 22px; }
+}

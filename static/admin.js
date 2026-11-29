@@ -5,7 +5,7 @@
 
   const TX = {
     kk: {
-      title: 'Админ-панель', city: 'Қала', tab_venues: 'Алаңдар', venue: 'Алаң', v_events: 'Оқиғалар', v_title: 'Атауы', v_type: 'Түрі', v_own: 'өзіңіздікі', v_hidden: 'Жасырылған', v_on_sale: 'Сатылымда', v_restore: 'Қайтару', v_delete: 'Өшіру', v_hide: 'Жасыру', v_add: 'Оқиға қосу', v_add_btn: 'Қосу', v_home: 'Үй командасы', v_away: 'Қонақ команда', v_base: 'бастапқы', v_done: 'Дайын', v_added: 'Оқиға қосылды', v_prices_saved: 'Бағалар сақталды', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: '1–5 қатар', z_parter: '6–10 қатар', z_amfi: '11–16 қатар', z_amfi_back: '17–22 қатар', e_has_tickets: 'Билеттер сатылған — өшіруге болмайды', e_event_exists: 'Бұл уақытта оқиға бар', e_bad_event: 'Өрістерді толтырыңыз', e_bad_date: 'Күн қате', e_bad_time: 'Уақыт қате', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
+      title: 'Админ-панель', city: 'Қала', tab_venues: 'Алаңдар', tab_staff: 'Бақылаушылар', st_title: 'Кіреберіс бақылаушылары', st_how: 'Бақылаушының email-ін қосыңыз. Ол сайтта осы email-мен өзі тіркеліп (құпиясөзді өзі ойлап табады), «Бақылау» бөліміне кіреді — QR сканерге ғана рұқсат беріледі, админ-панельге емес.', st_status: 'Күйі', st_added: 'Қосылған', st_ready: 'Тіркелген, жұмыс істей алады', st_wait: 'Әлі тіркелмеген', st_none: 'Бақылаушылар жоқ', st_add: 'Бақылаушы қосу', st_email: 'Бақылаушының email-і', st_added_ok: 'Бақылаушы қосылды', e_bad_email: 'Email қате', venue: 'Алаң', v_events: 'Оқиғалар', v_title: 'Атауы', v_type: 'Түрі', v_own: 'өзіңіздікі', v_hidden: 'Жасырылған', v_on_sale: 'Сатылымда', v_restore: 'Қайтару', v_delete: 'Өшіру', v_hide: 'Жасыру', v_add: 'Оқиға қосу', v_add_btn: 'Қосу', v_home: 'Үй командасы', v_away: 'Қонақ команда', v_base: 'бастапқы', v_done: 'Дайын', v_added: 'Оқиға қосылды', v_prices_saved: 'Бағалар сақталды', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: '1–5 қатар', z_parter: '6–10 қатар', z_amfi: '11–16 қатар', z_amfi_back: '17–22 қатар', e_has_tickets: 'Билеттер сатылған — өшіруге болмайды', e_event_exists: 'Бұл уақытта оқиға бар', e_bad_event: 'Өрістерді толтырыңыз', e_bad_date: 'Күн қате', e_bad_time: 'Уақыт қате', tab_stats: 'Шолу', tab_movies: 'Фильмдер', tab_shows: 'Сеанстар', tab_prices: 'Бағалар',
       revenue: 'Барлық түсім', today: 'Бүгінгі түсім', tickets: 'Сатылған билет', bookings: 'Тапсырыстар',
       by_movie: 'Фильмдер бойынша', by_day: 'Күндер бойынша (30 күн)', recent: 'Соңғы сатылымдар', nothing: 'Әзірге сатылым жоқ',
       movie: 'Фильм', revenue_s: 'Түсім', day: 'Күн', code: 'Код', customer: 'Сатып алушы', show: 'Сеанс', seats: 'Орындар', sum: 'Сома', when: 'Уақыты',
@@ -30,7 +30,7 @@
       db_note: 'Дерекқор: Render PostgreSQL. Тегін жоспар шамамен 26.12.2026 дейін — одан кейін ақылы жоспарға ауысу немесе дерекқорды көшіру керек.',
     },
     ru: {
-      title: 'Админ-панель', city: 'Город', tab_venues: 'Площадки', venue: 'Площадка', v_events: 'События', v_title: 'Название', v_type: 'Тип', v_own: 'своё', v_hidden: 'Скрыто', v_on_sale: 'В продаже', v_restore: 'Вернуть', v_delete: 'Удалить', v_hide: 'Скрыть', v_add: 'Добавить событие', v_add_btn: 'Добавить', v_home: 'Хозяева', v_away: 'Гости', v_base: 'базовая', v_done: 'Готово', v_added: 'Событие добавлено', v_prices_saved: 'Цены сохранены', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: 'ряды 1–5', z_parter: 'ряды 6–10', z_amfi: 'ряды 11–16', z_amfi_back: 'ряды 17–22', e_has_tickets: 'Есть проданные билеты — удалить нельзя', e_event_exists: 'На это время уже есть событие', e_bad_event: 'Заполните поля', e_bad_date: 'Неверная дата', e_bad_time: 'Неверное время', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
+      title: 'Админ-панель', city: 'Город', tab_venues: 'Площадки', tab_staff: 'Контролёры', st_title: 'Контролёры на входе', st_how: 'Добавьте email контролёра. Он сам регистрируется на сайте с этим email (пароль придумывает сам) и открывает раздел «Контроль» — у него будет доступ только к сканеру QR, не к админ-панели.', st_status: 'Статус', st_added: 'Добавлен', st_ready: 'Зарегистрирован, может работать', st_wait: 'Ещё не зарегистрировался', st_none: 'Контролёров пока нет', st_add: 'Добавить контролёра', st_email: 'Email контролёра', st_added_ok: 'Контролёр добавлен', e_bad_email: 'Неверный email', venue: 'Площадка', v_events: 'События', v_title: 'Название', v_type: 'Тип', v_own: 'своё', v_hidden: 'Скрыто', v_on_sale: 'В продаже', v_restore: 'Вернуть', v_delete: 'Удалить', v_hide: 'Скрыть', v_add: 'Добавить событие', v_add_btn: 'Добавить', v_home: 'Хозяева', v_away: 'Гости', v_base: 'базовая', v_done: 'Готово', v_added: 'Событие добавлено', v_prices_saved: 'Цены сохранены', t_match: 'Матч', t_concert: 'Концерт', t_play: 'Спектакль', z_front: 'ряды 1–5', z_parter: 'ряды 6–10', z_amfi: 'ряды 11–16', z_amfi_back: 'ряды 17–22', e_has_tickets: 'Есть проданные билеты — удалить нельзя', e_event_exists: 'На это время уже есть событие', e_bad_event: 'Заполните поля', e_bad_date: 'Неверная дата', e_bad_time: 'Неверное время', tab_stats: 'Обзор', tab_movies: 'Фильмы', tab_shows: 'Сеансы', tab_prices: 'Цены',
       revenue: 'Выручка всего', today: 'Выручка сегодня', tickets: 'Продано билетов', bookings: 'Заказов',
       by_movie: 'По фильмам', by_day: 'По дням (30 дней)', recent: 'Последние продажи', nothing: 'Продаж пока нет',
       movie: 'Фильм', revenue_s: 'Выручка', day: 'День', code: 'Код', customer: 'Покупатель', show: 'Сеанс', seats: 'Места', sum: 'Сумма', when: 'Когда',
@@ -78,7 +78,7 @@
       <h1>${a('title')}</h1>
       <p class="note admin-note">${a('db_note')}</p>
       <div class="tabs" role="tablist">
-        ${['stats', 'movies', 'shows', 'prices', 'venues'].map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
+        ${['stats', 'movies', 'shows', 'prices', 'venues', 'staff'].map((k) => `<button role="tab" data-atab="${k}" aria-selected="${k === tab}">${esc(a('tab_' + k))}</button>`).join('')}
       </div>
       <div id="aBody"><div class="skeleton"></div></div>`;
     page.querySelectorAll('[data-atab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.atab; AdminPage(page); }));
@@ -89,6 +89,7 @@
       else if (tab === 'movies') await renderMovies(body, ok);
       else if (tab === 'shows') await renderShows(body, ok);
       else if (tab === 'venues') await renderVenues(body, ok);
+      else if (tab === 'staff') await renderStaff(body, ok);
       else await renderPrices(body, ok);
     } catch (e) {
       if (ok()) body.innerHTML = `<p class="empty">${esc(aerr(e))}</p>`;
@@ -158,6 +159,32 @@
       e.preventDefault();
       const prices = Object.fromEntries(v.kinds.map((k) => [k.kind, Number(pf.elements[k.kind].value)]));
       try { await api(`/admin/venues/${v.id}/prices`, { method: 'PUT', body: { prices } }); toast(a('v_prices_saved')); rerender(); } catch (err) { pf.querySelector('.form-err').textContent = aerr(err); }
+    });
+  }
+
+
+  // ---------- Контролёры ----------
+  async function renderStaff(body, ok) {
+    const { api, esc, toast, fmtDay } = K();
+    const { staff } = await api('/admin/staff');
+    if (!ok()) return;
+    body.innerHTML = `
+      <section class="card"><h3>${a('st_title')}</h3><p class="muted small">${a('st_how')}</p>
+        ${staff.length ? `<div class="tscroll"><table class="atable"><thead><tr><th>Email</th><th>${a('st_status')}</th><th>${a('st_added')}</th><th></th></tr></thead><tbody>
+        ${staff.map((x) => `<tr><td>${esc(x.email)}</td><td>${x.registered ? `✅ ${a('st_ready')}${x.name ? ' · ' + esc(x.name) : ''}` : `⏳ ${a('st_wait')}`}</td><td>${fmtDay(x.added_at.slice(0, 10))}</td>
+          <td><button class="btn btn-ghost-b btn-sm" data-rm="${esc(x.email)}">${a('v_delete')}</button></td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="empty">${a('st_none')}</p>`}
+      </section>
+      <form class="card aform" id="stAdd" novalidate><h3>${a('st_add')}</h3>
+        <label class="field"><span>${a('st_email')}</span><input name="email" type="email" autocomplete="off" required></label>
+        <p class="form-err" role="alert"></p><button class="btn btn-green" type="submit">${a('v_add_btn')}</button></form>`;
+    const rerender = () => renderStaff(body, ok);
+    body.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', async () => {
+      try { await api(`/admin/staff/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE', body: {} }); toast(a('v_done')); rerender(); } catch (err) { toast(aerr(err)); }
+    }));
+    body.querySelector('#stAdd').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try { await api('/admin/staff', { method: 'POST', body: { email: e.target.email.value } }); toast(a('st_added_ok')); rerender(); } catch (err) { e.target.querySelector('.form-err').textContent = aerr(err); }
     });
   }
 

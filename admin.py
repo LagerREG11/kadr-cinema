@@ -521,3 +521,41 @@ def venue_prices(vid):
                 conn.execute("DELETE FROM venue_prices WHERE venue = ? AND kind = ?", (vid, k))
                 conn.execute("INSERT INTO venue_prices (venue, kind, price) VALUES (?, ?, ?)", (vid, k, v))
     return jsonify(kinds=_venue_kinds(vid))
+
+
+
+# ---------- Контролёры (доступ к сканеру QR на входе) ----------
+STAFF_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _staff_list():
+    rows = db().execute("SELECT s.email, s.added_at, u.name FROM staff s LEFT JOIN users u ON lower(u.email) = s.email ORDER BY s.added_at").fetchall()
+    return [{"email": r["email"], "added_at": r["added_at"], "registered": r["name"] is not None, "name": r["name"]} for r in rows]
+
+
+@bp.get("/staff")
+@admin_required
+def staff_list():
+    return jsonify(staff=_staff_list())
+
+
+@bp.post("/staff")
+@admin_required
+def staff_add():
+    email = str(_body().get("email", "")).strip().lower()
+    if not STAFF_EMAIL_RE.match(email) or len(email) > 120:
+        return err("bad_email")
+    conn = db()
+    with conn:
+        conn.execute("DELETE FROM staff WHERE email = ?", (email,))
+        conn.execute("INSERT INTO staff (email, added_at, added_by) VALUES (?, ?, ?)", (email, now().isoformat(timespec="seconds"), _d.current_user()["id"]))
+    return jsonify(staff=_staff_list()), 201
+
+
+@bp.delete("/staff/<path:email>")
+@admin_required
+def staff_remove(email):
+    conn = db()
+    with conn:
+        conn.execute("DELETE FROM staff WHERE email = ?", (email.strip().lower(),))
+    return jsonify(staff=_staff_list())

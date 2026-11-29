@@ -15,6 +15,11 @@ bp = Blueprint("checkin", __name__, url_prefix="/api/checkin")
 _d = SimpleNamespace()
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS staff (
+    email TEXT PRIMARY KEY,
+    added_at TEXT NOT NULL,
+    added_by INTEGER
+);
 CREATE TABLE IF NOT EXISTS checkins (
     code TEXT PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -38,7 +43,16 @@ def staff_emails() -> set:
 
 
 def is_staff(row) -> bool:
-    return bool(row) and (_d.is_admin(row) or row["email"].lower() in staff_emails())
+    """Админ, email из STAFF_EMAILS или контролёр, добавленный в админ-панели (таблица staff)."""
+    if not row:
+        return False
+    email = row["email"].lower()
+    if _d.is_admin(row) or email in staff_emails():
+        return True
+    try:
+        return bool(_d.db().execute("SELECT 1 FROM staff WHERE email = ?", (email,)).fetchone())
+    except Exception:
+        return False
 
 
 def parse_code(raw: str) -> str | None:

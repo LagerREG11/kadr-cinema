@@ -326,7 +326,7 @@
     $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
     const hash = location.hash || '#/';
     const section = hash.startsWith('#/stadium') || hash.startsWith('#/arena') ? 'stadium' : hash.startsWith('#/theatre') ? 'theatre' : (hash === '#/' || hash === '#') ? 'hub' : hash.startsWith('#/admin') ? 'admin'
-      : hash.startsWith('#/tickets') || hash.startsWith('#/ticket/') ? 'tickets'
+      : hash.startsWith('#/check') ? 'check' : hash.startsWith('#/tickets') || hash.startsWith('#/ticket/') ? 'tickets'
       : hash.startsWith('#/profile') || hash.startsWith('#/login') || hash.startsWith('#/register') ? 'profile' : 'home';
     $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === section));
     const cb = $('#cityBtn');
@@ -340,6 +340,8 @@
     if (an) an.hidden = !(S.user && S.user.is_admin);
     const sn = $('#staffNav');
     if (sn) sn.hidden = !(S.user && S.user.is_staff);
+    const st = $('#staffTab');
+    if (st) st.hidden = !(S.user && S.user.is_staff);
     const ub = $('#userBtn');
     if (S.user) {
       ub.href = '#/profile';
