@@ -79,7 +79,8 @@
           <p class="muted">${esc(L(show.play.author))} · ${esc(L(show.play.genre))} · ${show.play.age}</p>
           <p><b>${fmtDay(show.date)} · ${show.time}</b> · ${s('min', { n: show.play.minutes })}</p>
           <p class="small muted">${esc(L(d.theatre.address))}</p></div></section>
-<div class="best-panel"><span>👥 ${s('best_for')}</span>${[2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
+${window.aiBoxHtml ? window.aiBoxHtml(sid) : ''}
+<div class="best-panel"><span>👥 ${s('best_for')}</span>${[1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
           <select class="best-mode" aria-label="${s('best_mode')}"><option value="best" ${bestMode === 'best' ? 'selected' : ''}>${s('best_view')}</option><option value="cheap" ${bestMode === 'cheap' ? 'selected' : ''}>${s('best_cheap')}</option></select>
           <button class="btn btn-green btn-sm" data-best>${s('best_find')}</button></div>
         <ol class="th-steps">${[1, 2, 3].map((n) => `<li class="${step === n ? 'on' : step > n ? 'ok' : ''}"><span>${n}</span>${s('step' + n)}</li>`).join('')}</ol>
@@ -105,6 +106,13 @@
         <div id="thPay"></div>`;
       page.querySelectorAll('[data-bn]').forEach((b) => b.addEventListener('click', () => { bestN = Number(b.dataset.bn); redraw(); }));
       const bm = page.querySelector('.best-mode'); if (bm) bm.addEventListener('change', () => { bestMode = bm.value; });
+      if (window.aiBind) window.aiBind(page, {
+        kind: 'theatre', eventId: sid,
+        apply: async (r) => {
+          picked = r.seats; step = 1; redraw();
+          const first = page.querySelector(`[data-seat="${r.seats[0]}"]`); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        },
+      });
       const bf = page.querySelector('[data-best]');
       if (bf) bf.addEventListener('click', async () => {
         try {

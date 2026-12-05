@@ -221,6 +221,12 @@ def best_seats(sid):
     cheap = request.args.get("mode") == "cheap"
     taken = {r[0] for r in _d.db().execute("SELECT seat FROM theatre_tickets WHERE show_id = ?", (sid,))}
     rows = priced_rows()
+    try:  # «не дороже» — бюджет на одно место (его передаёт ЖИ-кеңесші)
+        cap = int(request.args.get("max", 0))
+    except ValueError:
+        cap = 0
+    if cap > 0:
+        rows = [r for r in rows if r["price"] <= cap] or rows
     # лучший вид — середина партера (6–9 ряд), затем ближе к ней; дешевле — сначала дешёвые зоны
     order = sorted(rows, key=lambda r: (r["price"], abs(r["row"] - 17)) if cheap else (abs(r["row"] - 7.5), r["row"]))
     for row in order:

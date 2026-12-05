@@ -502,6 +502,12 @@ def best_seats(mid):
         n = 2
     cheap = request.args.get("mode") == "cheap"
     secs = [sc for sc in _sectors_of(m).values() if sc["kind"] != "fan"]
+    try:  # «не дороже» — бюджет на одно место (его передаёт ЖИ-кеңесші)
+        cap = int(request.args.get("max", 0))
+    except ValueError:
+        cap = 0
+    if cap > 0:
+        secs = [sc for sc in secs if sc["price"] <= cap] or secs
     taken = {}
     for r in _d.db().execute("SELECT sector, seat FROM stadium_tickets WHERE match_id = ?", (mid,)):
         taken.setdefault(r["sector"], set()).add(r["seat"])

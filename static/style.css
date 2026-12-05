@@ -1194,3 +1194,22 @@ select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
 .t-used-stamp { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #3a1010; border: 2px solid #ff5a5a; color: #ffd6d6; font-weight: 800; letter-spacing: .02em; }
 .t-used-stamp small { font-weight: 500; letter-spacing: 0; color: #ffb3b3; }
 .t-used .t-qr [data-qr], .t-used .t-qr #qr { opacity: .15; filter: grayscale(1) blur(1px); pointer-events: none; }
+
+/* ЖИ-кеңесші */
+.ai-box { margin: 12px 0; padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(95,211,141,.14), rgba(40,150,170,.10)); border: 1px solid rgba(95,211,141,.35); }
+.ai-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.ai-head b { font-size: 17px; }
+.ai-head small { color: var(--muted); }
+.ai-row { display: flex; gap: 8px; }
+.ai-row input { flex: 1; min-width: 0; background: var(--card-2); border: 1px solid #343238; border-radius: 12px; padding: 11px 14px; font-size: 15px; outline: none; }
+.ai-row input:focus { border-color: var(--green); }
+.ai-out { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ai-said { margin: 0; font-size: 14px; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-chip { padding: 5px 10px; border-radius: 999px; background: rgba(95,211,141,.14); color: #CFF5DE; font-size: 13px; font-weight: 600; }
+.ai-res { margin: 0; font-size: 15px; }
+.ai-none, .ai-err { margin: 0; color: #FFB3B3; }
+.ai-wait { margin: 0; color: var(--muted); }
+.ai-dots { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); animation: aipulse 1s infinite alternate; }
+@keyframes aipulse { from { opacity: .3; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 520px) { .ai-row { flex-direction: column; } }

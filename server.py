@@ -31,6 +31,7 @@ import theatre
 import venue_data
 import checkin
 import team
+import ai
 import transfer
 import push
 import migrate
@@ -651,6 +652,8 @@ checkin.setup(db=db, now=now, err=err, body=_body, current_user=current_user, is
 app.register_blueprint(checkin.bp)
 team.setup(db=db, now=now, err=err, body=_body, current_user=current_user, is_admin=is_admin)
 app.register_blueprint(team.bp)
+ai.setup(db=db, now=now, err=err, body=_body)
+app.register_blueprint(ai.bp)
 transfer.setup(db=db, now=now, err=err, body=_body, current_user=current_user)
 app.register_blueprint(transfer.bp)
 push.setup(db=db, now=now, err=err, body=_body, current_user=current_user)

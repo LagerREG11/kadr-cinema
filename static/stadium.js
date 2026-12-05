@@ -57,6 +57,57 @@
     ],
   };
   window.MALLS = MALLS;
+
+  // ---------- ЖИ-кеңесші: просьба своими словами → Claude понимает → сервер подбирает свободные места ----------
+  const AI_TX = {
+    kk: { title: '✨ ЖИ-кеңесші', hint: 'Қандай орын керек екенін өз сөзіңізбен жазыңыз', ph: 'Мысалы: 2 адамға, күн түспейтін, 10 000 ₸-ге дейін', go: 'Табу', wait: 'ЖИ ойлануда…',
+      understood: 'ЖИ түсінгені', rules: 'Кілт сөздер бойынша (ЖИ кілті қосылмаған)', found: 'Табылды', none: 'Сұранысқа сай бос орын табылмады', over: 'Бюджетке сай орын жоқ — ең жақыны:',
+      people: '{n} адам', upto: '≤ {p} / орын', nosun: '☀️ күн түспейтін', cheap: '🏷 арзанырақ', best: '👁 ең жақсы көрініс', gate: '🚪 кіруге жақын', sector: 'Сектор {s}', row: '{r}-қатар', seats: '{a}–{b} орын', one: '{a}-орын' },
+    ru: { title: '✨ ИИ-помощник', hint: 'Напишите своими словами, какие места нужны', ph: 'Например: 2 места, без солнца в глаза, до 10 000 ₸', go: 'Найти', wait: 'ИИ думает…',
+      understood: 'ИИ понял так', rules: 'По ключевым словам (ключ ИИ не подключён)', found: 'Нашёл', none: 'Свободных мест под запрос не нашлось', over: 'В бюджет мест нет — ближайшие:',
+      people: '{n} чел.', upto: '≤ {p} за место', nosun: '☀️ без солнца в глаза', cheap: '🏷 подешевле', best: '👁 лучший вид', gate: '🚪 ближе ко входу', sector: 'Сектор {s}', row: 'ряд {r}', seats: 'места {a}–{b}', one: 'место {a}' },
+  };
+  const aiS = (k, v = {}) => ((AI_TX[K().S.lang] || AI_TX.ru)[k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  const AI_STATE = {};
+  function aiOut(st) {
+    const { esc, money } = K();
+    if (!st) return '';
+    if (st.loading) return `<p class="ai-wait"><span class="ai-dots"></span> ${aiS('wait')}</p>`;
+    if (st.error) return `<p class="ai-err">${esc(st.error)}</p>`;
+    const d = st.data, p = d.prefs, r = d.result;
+    const chips = [aiS('people', { n: p.count }), p.max_price ? aiS('upto', { p: money(p.max_price) }) : '', p.avoid_sun ? aiS('nosun') : '', aiS(p.mode === 'cheap' ? 'cheap' : 'best'), p.near_gate ? aiS('gate') : '']
+      .filter(Boolean).map((c) => `<span class="ai-chip">${esc(c)}</span>`).join('');
+    const head = d.source === 'ai' && p.summary ? `<p class="ai-said"><b>${aiS('understood')}:</b> «${esc(p.summary)}»</p>` : d.source === 'rules' ? `<p class="ai-said muted">${aiS('rules')}</p>` : '';
+    let res = `<p class="ai-none">${aiS('none')}</p>`;
+    if (r) {
+      const row = r.seats[0].split('-')[0], a = r.seats[0].split('-')[1], b = r.seats[r.seats.length - 1].split('-')[1];
+      res = `<p class="ai-res">${d.over_budget ? aiS('over') + ' ' : `✅ ${aiS('found')}: `}<b>${[r.sector ? aiS('sector', { s: r.sector }) : '', aiS('row', { r: row }), r.seats.length > 1 ? aiS('seats', { a, b }) : aiS('one', { a })].filter(Boolean).join(' · ')}</b> · ${money(r.total)}</p>`;
+    }
+    return head + `<div class="ai-chips">${chips}</div>` + res;
+  }
+  window.aiBoxHtml = (eventId) => {
+    const { esc } = K(), st = AI_STATE[eventId];
+    return `<form class="ai-box" data-ai novalidate><div class="ai-head"><b>${aiS('title')}</b><small>${aiS('hint')}</small></div>
+      <div class="ai-row"><input name="q" maxlength="300" autocomplete="off" placeholder="${esc(aiS('ph'))}" value="${esc((st && st.q) || '')}"><button class="btn btn-green btn-sm" type="submit">${aiS('go')}</button></div>
+      <div class="ai-out" ${st ? '' : 'hidden'}>${aiOut(st)}</div></form>`;
+  };
+  // opts: { kind: 'stadium'|'theatre', eventId, sunSectors: () => [...], apply: async (result) => {} }
+  window.aiBind = (page, opts) => {
+    const f = page.querySelector('[data-ai]'); if (!f) return;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = f.q.value.trim(); if (!q) return;
+      const out = f.querySelector('.ai-out');
+      AI_STATE[opts.eventId] = { q, loading: true }; out.hidden = false; out.innerHTML = aiOut(AI_STATE[opts.eventId]);
+      try {
+        const data = await K().api('/ai/seats', { method: 'POST', body: { text: q, kind: opts.kind, event_id: opts.eventId, sun_sectors: opts.sunSectors ? opts.sunSectors() : [] } });
+        AI_STATE[opts.eventId] = { q, data };
+        if (data.result) await opts.apply(data.result);
+      } catch (err) { AI_STATE[opts.eventId] = { q, error: K().errMsg(err) }; }
+      const f2 = page.querySelector('[data-ai]');
+      if (f2) { const o = f2.querySelector('.ai-out'); o.hidden = false; o.innerHTML = aiOut(AI_STATE[opts.eventId]); }
+    });
+  };
   // ключ расписания ТРЦ → ТРЦ (для названий сеансов в билетах и админке)
   window.MALL_BY_LOC = Object.fromEntries(Object.entries(MALLS).flatMap(([city, list]) => list.map((m) => [m.loc, { ...m, city }])));
   // выбранный ТРЦ текущего города (по умолчанию — первый)
@@ -333,7 +384,8 @@
         <p class="muted">${fmtDay(info.match.date)} · ${info.match.time} · ${esc(L(d.stadium.name))}</p>
         <ol class="th-steps"><li class="${!sec ? 'on' : 'ok'}"><span>1</span>${s('step_sector')}</li><li class="${sec && step < 3 ? 'on' : step >= 3 ? 'ok' : ''}"><span>2</span>${s('step_seat')}</li><li class="${step === 3 ? 'on' : ''}"><span>3</span>${s('pay_title')}</li></ol>
         ${sunInfo ? `<p class="sun-note">${sunInfo.night ? `🌙 ${s('sun_night')}` : `☀️ ${s('sun_day', { el: Math.round(sunInfo.el) })}`}</p>` : ''}
-        <div class="best-panel"><span>👥 ${s('best_for')}</span>${[2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
+        ${window.aiBoxHtml(mid)}
+        <div class="best-panel"><span>👥 ${s('best_for')}</span>${[1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
           <select class="best-mode" aria-label="${s('best_mode')}"><option value="best" ${bestMode === 'best' ? 'selected' : ''}>${s('best_view')}</option><option value="cheap" ${bestMode === 'cheap' ? 'selected' : ''}>${s('best_cheap')}</option></select>
           <button class="btn btn-green btn-sm" data-best>${s('best_find')}</button></div>
         <h3>${s('choose_sector')}</h3>
@@ -366,6 +418,17 @@
       }
       page.querySelectorAll('[data-bn]').forEach((b) => b.addEventListener('click', () => { bestN = Number(b.dataset.bn); redraw(); }));
       const bm = page.querySelector('.best-mode'); if (bm) bm.addEventListener('change', () => { bestMode = bm.value; });
+      window.aiBind(page, {
+        kind: 'stadium', eventId: mid,
+        sunSectors: () => (sunInfo && !sunInfo.night ? allSecs.filter((x) => x.kind !== 'fan' && sunInfo.kind(x) === 'eyes').map((x) => x.id) : []),
+        apply: async (r) => {
+          secId = r.sector; step = 2;
+          const sv = await api(`/stadium/matches/${mid}/sectors/${secId}`);
+          taken = new Set(sv.taken); secGate = sv.gate; picked = r.seats;
+          await draw(); fit();
+          const el = page.querySelector('.st-seats'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+      });
       const bf = page.querySelector('[data-best]');
       if (bf) bf.addEventListener('click', async () => {
         try {
