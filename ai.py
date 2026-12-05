@@ -88,10 +88,14 @@ def parse_rules(text: str) -> dict:
     """Запасной разбор по ключевым словам (без ЖИ)."""
     t = text.lower()
     count = 2
+    words = {"бір": 1, "екі": 2, "үш": 3, "төрт": 4, "бес": 5, "алты": 6, "один": 1, "одна": 1, "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5, "шесть": 6}
     m = re.search(r"(\d)\s*(адам|кісі|чел|человек|орын|мест|билет)", t)
+    w = re.search(r"\b(" + "|".join(words) + r")\w*\s*(адам|кісі|чел|человек|орын|мест|билет)", t)
     if m:
         count = int(m.group(1))
-    elif re.search(r"жалғыз|өзім|один|одна", t):
+    elif w:
+        count = words[w.group(1)]
+    elif re.search(r"жалғыз|өзім|одному|одной", t):
         count = 1
     price = None
     for g in NUM.finditer(t):
