@@ -1358,3 +1358,70 @@ select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
   .p3-ai { top: calc(102px + var(--sat)); }
   .p3-zoom { top: calc(176px + var(--sat)); }
 }
+/* как в ролике: плашка сектора сверху и лист места снизу */
+.p3-pill { position: absolute; left: 50%; top: calc(84px + var(--sat)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(16,16,22,.85); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; white-space: nowrap; animation: p3in2 .4s ease-out; }
+.p3-pill i { width: 9px; height: 9px; border-radius: 50%; }
+.p3-tag { color: var(--c) !important; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 700; }
+.p3-card-l > b { font-size: 19px; line-height: 1.25; }
+.p3-subline { color: var(--muted); font-size: 12px; }
+.p3-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.p3-stats span { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 11px; color: var(--muted); }
+.p3-stats span b { font-size: 16px; color: var(--text); }
+.p3-card { align-items: stretch; }
+.p3-card-r { display: grid !important; grid-template-columns: 1fr 1.4fr; gap: 8px; align-items: center; align-self: end; }
+.p3-card-r .btn { width: 100%; white-space: nowrap; }
+.p3-more { grid-column: 1 / -1; background: none; border: 0; color: var(--muted); font-size: 13px; padding: 4px; cursor: pointer; }
+.p3-more:hover { color: var(--text); }
+.p3-card.min .p3-change, .p3-card.min .p3-more { display: none; }
+.p3-card.min .p3-card-r { display: flex !important; }
+@media (min-width: 521px) { .p3-card { flex-direction: column; width: min(460px, calc(100% - 24px)); } }
+@media (max-width: 640px) { .p3-pill { top: calc(102px + var(--sat)); } }
+/* жылдам сатып алу (без 3D) */
+.p3-quick-btn { pointer-events: auto; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,200,60,.55); background: rgba(16,16,22,.88); color: #ffd25a; font-weight: 700; font-size: 14px; cursor: pointer; backdrop-filter: blur(8px); }
+.p3-quick-btn:hover { background: rgba(40,36,20,.95); }
+.p3-quick { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); padding: 12px 12px calc(12px + var(--sab)); }
+.p3-quick-box { width: min(480px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 22px; background: #16161c; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 20px 50px rgba(0,0,0,.6); animation: p3up .35s ease-out; max-height: calc(100% - 20px); overflow-y: auto; }
+.p3-quick-head { display: flex; justify-content: space-between; align-items: center; }
+.p3-quick-head b { font-size: 18px; }
+.p3-q-kinds { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
+.p3-q-kinds .p3-price-chip { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 9px 10px; min-width: 0; }
+.p3-q-kinds .p3-price-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p3-q-kinds .p3-price-chip b { margin-left: auto; }
+.p3-q-count { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.p3-q-count > div { display: flex; gap: 6px; }
+.p3-q-count .chip { min-width: 38px; }
+.p3-q-found { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 14px; border-radius: 14px; background: rgba(47,191,113,.12); border: 1px solid rgba(47,191,113,.4); }
+.p3-q-found small { color: var(--muted); grid-column: 1; }
+.p3-q-found .p3-price { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 18px; }
+.p3-q-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+.p3-q-actions .btn, .p3-q-find { width: 100%; }
+.p3-q-err { margin: 0; color: #ff8a8a; font-size: 13px; }
+.p3-q-step { display: flex; align-items: center; gap: 14px; }
+.p3-q-step b { font-size: 20px; min-width: 18px; text-align: center; }
+.p3-q-step .icon-btn { font-size: 20px; font-weight: 700; background: rgba(255,255,255,.08); }
+.p3-q-list { display: flex; flex-direction: column; gap: 6px; }
+.p3-q-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border-left: 4px solid var(--c); }
+.p3-q-row i { display: none; }
+.p3-q-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; }
+.p3-q-row small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.p3-q-row em { font-size: 12px; color: #ff8a8a; font-style: normal; max-width: 45%; text-align: right; }
+.p3-q-row .btn { flex: none; min-width: 96px; }
+/* меньше информации на карте: шапка — только матч, ЖИ — значок ✨, внизу одна строка */
+.p3-crumb { padding: 10px 14px; justify-content: center; }
+.p3-crumb .p3-sub { font-size: 14px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p3-ai-toggle { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); font-size: 18px; cursor: pointer; }
+.p3-ai.mini { width: auto; padding: 4px; border-radius: 999px; }
+.p3-ai.mini > input, .p3-ai.mini > button[type=submit], .p3-ai.mini > .p3-ai-out { display: none !important; }
+.p3-bottom-row { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); }
+.p3-bottom-row .p3-prices { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; width: auto !important; max-width: none; min-width: 0; border-radius: 999px; }
+.p3-bottom-row .p3-price-chip { padding: 7px 10px; }
+.p3-bottom-row .p3-price-chip b { margin-left: 0; }
+.p3-quick-btn { flex: none; white-space: nowrap; }
+@media (max-width: 640px) {
+  .p3-ai.mini { top: calc(14px + var(--sat)) !important; left: auto !important; right: 14px !important; }
+  .p3-top { right: 66px; }
+  .p3-pill { top: calc(70px + var(--sat)); }
+  .p3-bottom-row { flex-direction: column; }
+  .p3-bottom-row .p3-prices { max-width: 100%; }
+}
+@media (pointer: coarse) { .p3-zoom { display: none !important; } }

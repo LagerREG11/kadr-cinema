@@ -508,6 +508,9 @@ def best_seats(mid):
         cap = 0
     if cap > 0:
         secs = [sc for sc in secs if sc["price"] <= cap] or secs
+    kind = request.args.get("kind", "")  # «жылдам сатып алу»: только выбранная категория цены
+    if kind:
+        secs = [sc for sc in secs if sc["kind"] == kind]
     taken = {}
     for r in _d.db().execute("SELECT sector, seat FROM stadium_tickets WHERE match_id = ?", (mid,)):
         taken.setdefault(r["sector"], set()).add(r["seat"])
