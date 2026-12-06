@@ -1161,6 +1161,8 @@
   const nextHash = (q) => {
     const n = q.get('next') || '';
     if (/^movie-\d+$/.test(n)) return `#/movie/${n.slice(6)}`;
+    // после входа — назад на страницу покупки стадиона/театра (только свои маршруты, без внешних ссылок)
+    if (/^#\/(stadium|theatre)\/[\w-]+(\/buy)?$/.test(n)) return n;
     return ({ checkout: '#/checkout', tickets: '#/tickets', admin: '#/admin', profile: '#/profile', gift: '#/gift' })[n] || '#/';
   };
 
@@ -1428,6 +1430,8 @@
     [/^\/theatre$/, (p) => window.TheatrePage(p)],
     [/^\/theatre\/(t\d{8}-\d{4})$/, (p, sid) => window.TheatreShowPage(p, sid)],
     [/^\/stadium\/([mchxy]\d{8})$/, (p, mid) => window.StadiumMatchPage(p, mid)],
+    [/^\/pick3d\/(m\d{8})$/, (p, mid) => (window.Pick3DPage ? window.Pick3DPage(p, mid) : notFound(p))],
+    [/^\/stadium\/(m\d{8})\/buy$/, (p, mid) => window.StadiumMatchPage(p, mid, true)],
     [/^\/arena$/, (p) => window.StadiumPage(p, 'id=arena')],
     [/^\/search$/, (p, q) => window.SearchPage(p, q)],
     [/^\/check$/, (p) => window.CheckinPage(p)],

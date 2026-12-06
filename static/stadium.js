@@ -323,7 +323,7 @@
       ${out.join('')}</svg>`;
   }
 
-  window.StadiumMatchPage = async function StadiumMatchPage(page, mid) {
+  window.StadiumMatchPage = async function StadiumMatchPage(page, mid, buy) {
     const { api, esc, money, L, toast, errMsg, S } = K();
     page.className = 'mid';
     const d = await load(`id=${STADIUM_BY_PREFIX[mid[0]] || 'kaisar'}`);
@@ -526,7 +526,7 @@
         onArrive: () => view.querySelector('.sheet').classList.add('open') });
     };
     const payForm = (sec) => {
-      if (!S.user) { toast(K().t('login_to_pay')); location.hash = '#/login?next=profile'; return; }
+      if (!S.user) { toast(K().t('login_to_pay')); location.hash = `#/login?next=${encodeURIComponent(location.hash)}`; return; }
       const box = page.querySelector('#stPay');
       box.innerHTML = `<form class="card" novalidate><h3>${s('pay_title')} · ${money(sec.price * picked.length)}</h3>
         <label class="field"><span>${K().t('card_number')}</span><input name="num" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="23"></label>
@@ -552,6 +552,29 @@
       });
       box.scrollIntoView({ behavior: 'smooth' });
     };
+    // Қайсар Арена: место выбирают сразу в 3D (pick3d.js); здесь — только покупка выбранных мест
+    if (d.stadium.id === 'kaisar' && !lay.concert && window.Pick3DPage) {
+      if (!buy) return window.Pick3DPage(page, mid);
+      let pk = null;
+      try { pk = JSON.parse(sessionStorage.getItem('pick3d') || 'null'); } catch (e) { /* ignore */ }
+      if (!pk || pk.mid !== mid || !pk.sec) { location.hash = `#/stadium/${mid}`; return; }
+      const sv = await api(`/stadium/matches/${mid}/sectors/${pk.sec}`);
+      secId = pk.sec; taken = new Set(sv.taken); secGate = sv.gate; step = 3;
+      picked = (pk.seats || [pk.seat]).filter((x) => x && !taken.has(x));
+      const sec = allSecs.find((x) => x.id === secId);
+      if (!sec || !picked.length) { toast(s('taken_w')); location.hash = `#/stadium/${mid}`; return; }
+      page.innerHTML = `
+        <a class="back" href="#/stadium/${mid}">‹ ${S.lang === 'kk' ? '3D-ге оралу' : 'Назад в 3D'}</a>
+        <h1>${esc(evTitle(info.match))}</h1>
+        <p class="muted">${fmtDay(info.match.date)} · ${info.match.time} · ${esc(L(d.stadium.name))}</p>
+        <section class="card buy-sum"><h3>${s('sector')} ${sec.id} · ${s(sec.stand)} · ${s(sec.kind)}</h3>
+          <div class="th-chips">${picked.map((id) => `<span class="chip on">${s('row')} ${id.split('-')[0]} · ${s('seat')} ${id.split('-')[1]}</span>`).join('')}</div>
+          ${secGate ? `<p class="t-gate">🚪 ${s('entrance')}: ${esc(L(secGate))}</p>` : ''}
+          <p class="buy-total">${picked.length} × ${money(sec.price)} = <b>${money(sec.price * picked.length)}</b></p></section>
+        <div id="stPay"></div>`;
+      payForm(sec);
+      return;
+    }
     await draw();
   };
 

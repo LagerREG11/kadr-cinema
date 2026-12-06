@@ -191,7 +191,7 @@ ${window.aiBoxHtml ? window.aiBoxHtml(sid) : ''}
     };
 
     const payForm = () => {
-      if (!S.user) { toast(K().t('login_to_pay')); location.hash = '#/login?next=profile'; return; }
+      if (!S.user) { toast(K().t('login_to_pay')); location.hash = `#/login?next=${encodeURIComponent(location.hash)}`; return; }
       step = 3; redraw();
       const box = page.querySelector('#thPay');
       box.innerHTML = `<form class="card" novalidate><h3>${s('pay_title')} · ${money(total())}</h3>

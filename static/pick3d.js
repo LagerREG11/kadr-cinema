@@ -1,0 +1,438 @@
+/* Выбор места прямо в 3D (Қайсар Арена) — одна непрерывная сцена:
+   1) вид сверху: стадион медленно вращается, навес полупрозрачный, секторы раскрашены по цене;
+      внизу — список секторов (удобно на телефоне), наверху — ЖИ-кеңесші;
+   2) сектор — камера ныряет к нему; места отмечаются нажатием (до 6), занятые серые;
+      внизу панель «Таңдалды: N орын · сумма» с кнопками «Орыннан көрініс» и «Сатып алу»;
+   3) «Орыннан көрініс» — камера садится в кресло, можно осмотреться; карточка с ценой и покупкой.
+   Модель стадиона — из stadium3d.js (Stadium3D.build). */
+(() => {
+  'use strict';
+  const K = () => window.KADR;
+  const TX = {
+    kk: { demo: 'ДЕМО', title: 'Орынды 3D-де таңдаңыз', h_over: 'Секторды таңдаңыз · тінтуірмен айналдырыңыз', h_sec: 'Орындарды басып белгілеңіз (6-ға дейін)', h_seat: 'Айналаға қараңыз · тінтуірмен сүйреңіз', h_over_t: 'Бағаны не секторды таңдаңыз', h_seat_t: 'Айналаға қараңыз · саусақпен сүйреңіз',
+      back: 'Артқа', free: 'бос: {n}', row: '{r}-қатар', seat: '{s}-орын', sector: 'Сектор', buy: 'Сатып алу', to_pitch: 'алаң ортасына', height: 'биіктігі', angle: 'көру бұрышы',
+      kinds: { vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа арты', away: 'Қонақтар' }, taken: 'Бұл орын бос емес', loading: '3D стадион жүктелуде…',
+      picked: 'Таңдалды: {n} орын', view: '👁 Орыннан көрініс', max6: 'Бір рет 6 орынға дейін', ai_ph: '✨ ЖИ-ге жазыңыз: «2 адам, 10 мыңға дейін»', ai_go: 'Табу', collapse: 'Жасыру / ашу',
+      ai_wait: 'ЖИ ойлануда…', ai_said: 'ЖИ түсінгені', ai_rules: 'Кілт сөздер бойынша', ai_none: 'Сұранысқа сай бос орын табылмады', seats_n: '{n} орын' },
+    ru: { demo: 'ДЕМО', title: 'Выберите место в 3D', h_over: 'Выберите сектор · вращайте мышью', h_sec: 'Отметьте места нажатием (до 6)', h_seat: 'Осмотритесь · тяните мышью', h_over_t: 'Выберите цену или сектор', h_seat_t: 'Осмотритесь · тяните пальцем',
+      back: 'Назад', free: 'свободно: {n}', row: 'ряд {r}', seat: 'место {s}', sector: 'Сектор', buy: 'Купить', to_pitch: 'до центра поля', height: 'высота', angle: 'угол обзора',
+      kinds: { vip: 'VIP', center: 'Центральная', side: 'Боковая', east: 'Восток', end: 'За воротами', away: 'Гостевой' }, taken: 'Это место занято', loading: 'Загружаем 3D-стадион…',
+      picked: 'Выбрано: {n} мест', view: '👁 Вид с места', max6: 'За раз — до 6 мест', ai_ph: '✨ Спросите ИИ: «2 места до 10 тысяч»', ai_go: 'Найти', collapse: 'Свернуть / развернуть',
+      ai_wait: 'ИИ думает…', ai_said: 'ИИ понял так', ai_rules: 'По ключевым словам', ai_none: 'Свободных мест под запрос нет', seats_n: '{n} мест' },
+  };
+  const s = (k, v = {}) => String((TX[K().S.lang] || TX.ru)[k] ?? TX.ru[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  const kindName = (k) => ((TX[K().S.lang] || TX.ru).kinds[k] || k);
+  const KIND_COL = { vip: 0xf2c230, center: 0x5fd38d, side: 0x4aa3ff, east: 0x3fc8d8, end: 0xb37bff, away: 0xff6b6b };
+  const hexCss = (h) => `#${h.toString(16).padStart(6, '0')}`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const isSide = (sec) => sec.stand === 'W' || sec.stand === 'E';
+  const PICK_COL = 0xff8a1f, TAKEN_COL = 0x34363c, HOVER_COL = 0xffffff;
+
+  // пока открыт 3D, щипок пальцами масштабирует стадион, а не всю страницу
+  const VP_BASE = 'width=device-width, initial-scale=1, viewport-fit=cover';
+  function lockPageZoom(on) {
+    const m = document.querySelector('meta[name=viewport]');
+    if (m) m.setAttribute('content', on ? `${VP_BASE}, maximum-scale=1, user-scalable=no` : VP_BASE);
+  }
+  let ctx = null;
+  function dispose() {
+    if (!ctx) return;
+    cancelAnimationFrame(ctx.raf);
+    window.removeEventListener('resize', ctx.onResize);
+    ctx.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+    ctx.renderer.dispose(); ctx.renderer.forceContextLoss();
+    document.body.classList.remove('no-scroll');
+    lockPageZoom(false);
+    ctx = null;
+  }
+  // 3D-выбор открывается и по #/pick3d/<матч>, и прямо со страницы матча #/stadium/<матч>
+  const is3dHash = (h) => /^#\/(pick3d|stadium)\/m\d{8}$/.test(h);
+  window.addEventListener('hashchange', () => { if (!is3dHash(location.hash)) dispose(); });
+
+  window.Pick3DPage = async function Pick3DPage(page, mid) {
+    const { api, money, esc, L, fmtDay, toast } = K();
+    dispose();
+    const myHash = location.hash;
+    page.className = 'pick3d-page';
+    page.innerHTML = `<div class="p3"><canvas></canvas>
+      <div class="p3-top"><button class="p3-back icon-btn" aria-label="${s('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="p3-crumb"><span class="p3-demo">${s('demo')}</span><b class="p3-title">${s('title')}</b><small class="p3-sub"></small></div></div>
+      <form class="p3-ai" novalidate><input name="q" maxlength="300" autocomplete="off" placeholder="${esc(s('ai_ph'))}"><button class="btn btn-green btn-sm" type="submit">${s('ai_go')}</button>
+        <div class="p3-ai-out" hidden></div></form>
+      <div class="p3-zoom"><button class="icon-btn" data-z="-1" aria-label="+">+</button><button class="icon-btn" data-z="1" aria-label="−">−</button></div>
+      <p class="p3-hint">${s('loading')}</p>
+      <div class="p3-tip" hidden></div>
+      <div class="p3-secs"></div>
+      <div class="p3-bar" hidden></div>
+      <div class="p3-card" hidden></div></div>`;
+    document.body.classList.add('no-scroll');
+    lockPageZoom(true);
+    const $ = (q) => page.querySelector(q);
+    if (!window.THREE || !window.Stadium3D || !window.Stadium3D.build) { $('.p3-hint').textContent = 'WebGL / 3D недоступно'; return; }
+    let d, mi;
+    try { [d, mi] = await Promise.all([api('/stadium?id=kaisar'), api(`/stadium/matches/${mid}`)]); } catch (e) { $('.p3-hint').textContent = K().errMsg(e); return; }
+    if (location.hash !== myHash) return;
+    const m = mi.match;
+    const sectors = d.sectors.filter((x) => x.kind !== 'fan');
+    const sold = mi.sold || {};
+    $('.p3-sub').textContent = `${m.home ? `${m.home} — ${m.away}` : L(m.title)} · ${fmtDay(m.date)} · ${m.time}`;
+
+    // ---------- сцена ----------
+    const canvas = $('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2500);
+    const built = window.Stadium3D.build(sectors, {}, m);
+    const scene = built.scene, seatsMesh = built.seats, backsMesh = built.backs;
+    scene.fog = null; // без дымки: корпус и цвета как на фото
+    // навес: сверху полупрозрачный (видны трибуны под ним), внутри стадиона — почти обычный
+    const roofParts = [built.roof, built.fins, built.lightRing, built.rim].filter(Boolean);
+    roofParts.forEach((o) => { o.material.transparent = true; });
+    let roofOp = 0.5;
+    const onResize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    ctx = { renderer, scene, raf: 0, onResize };
+    window.addEventListener('resize', onResize); onResize();
+
+    // номер кресла в общей InstancedMesh: тот же порядок обхода, что в Stadium3D.build
+    const offset = {}; let acc = 0;
+    sectors.forEach((sec) => { offset[sec.id] = acc; acc += sec.rows * sec.seats; });
+    const idxOf = (sec, r, k) => offset[sec.id] + (r - 1) * sec.seats + (k - 1);
+    const baseCol = new Map();
+    const col = new THREE.Color();
+    const paint = (i, hex) => { col.set(hex); seatsMesh.setColorAt(i, col); backsMesh.setColorAt(i, col); seatsMesh.instanceColor.needsUpdate = true; backsMesh.instanceColor.needsUpdate = true; };
+    const remember = (i) => { if (!baseCol.has(i)) { seatsMesh.getColorAt(i, col); baseCol.set(i, col.getHex()); } };
+
+    // плоскость-«подложка» каждого сектора: раскраска по цене и выбор места лучом
+    const P = (sec, r, k, up = 0.62) => { const p = window.Stadium3D.seatPos(sec, r, k); return new THREE.Vector3(p.x, p.y + up, p.z); };
+    const OV_BASE = 0.28, OV_HOVER = 0.7;
+    const overlays = sectors.map((sec) => {
+      const a = P(sec, 1, 1), b = P(sec, 1, sec.seats), c = P(sec, sec.rows, sec.seats), e = P(sec, sec.rows, 1);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([a, b, c, a, c, e].flatMap((v) => [v.x, v.y, v.z]), 3));
+      g.computeVertexNormals();
+      const mat = new THREE.MeshBasicMaterial({ color: KIND_COL[sec.kind] || 0x5fd38d, transparent: true, opacity: OV_BASE, side: THREE.DoubleSide, depthWrite: false, depthTest: false, fog: false });
+      const mesh = new THREE.Mesh(g, mat); mesh.userData.sec = sec; mesh.renderOrder = 2;
+      scene.add(mesh);
+      return mesh;
+    });
+    // место, на которое смотрим: светящийся кубик + расходящееся кольцо
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: PICK_COL, emissive: 0xff5a00, emissiveIntensity: 0.9 }));
+    mark.visible = false; scene.add(mark);
+    const ringM = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 40), new THREE.MeshBasicMaterial({ color: PICK_COL, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    ringM.rotation.x = -Math.PI / 2; ringM.visible = false; scene.add(ringM);
+
+    // над каждым выбранным креслом — оранжевая «булавка», чтобы выбор было видно даже на телефоне
+    const pinGeo = new THREE.SphereGeometry(0.42, 18, 12);
+    const pinMat = new THREE.MeshBasicMaterial({ color: 0xff7a00, depthTest: false, toneMapped: false });
+    const pinGroup = new THREE.Group(); scene.add(pinGroup);
+    function updatePins() {
+      while (pinGroup.children.length) pinGroup.remove(pinGroup.children[0]);
+      if (!curSec || viewSeat) return;
+      picks.forEach((id) => {
+        const [r, k] = id.split('-').map(Number), p = P(curSec, r, k, 0);
+        const m = new THREE.Mesh(pinGeo, pinMat); m.position.set(p.x, p.y + 0.9, p.z); m.renderOrder = 5; pinGroup.add(m);
+      });
+    }
+    // ---------- состояние ----------
+    let state = 'flying', curSec = null, viewSeat = null, taken = new Set(), picks = [], hoverSec = null, hoverSeat = null;
+    const isPicked = (id) => picks.includes(id);
+    // цвет кресла по его состоянию: выбрано → оранжевое, занято → серое, иначе исходное
+    function refreshSeat(sec, id) {
+      const [r, k] = id.split('-').map(Number), i = idxOf(sec, r, k);
+      remember(i);
+      if (isPicked(id)) paint(i, PICK_COL); else if (taken.has(id)) paint(i, TAKEN_COL); else if (hoverSeat === id) paint(i, HOVER_COL); else paint(i, baseCol.get(i));
+    }
+
+    // ---------- камера ----------
+    const cam = { pos: new THREE.Vector3(0, 150, 170), tgt: new THREE.Vector3(0, 0, 0) };
+    let fly = null, orbit = 0.6, orbitDrag = null, zoom = 1;
+    const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, base: null };
+    const portrait = () => camera.aspect < 0.9;
+    const overPose = (a) => { const k = zoom * (portrait() ? 1.3 : 1); return { pos: new THREE.Vector3(Math.sin(a) * 200 * k, 112 * k, Math.cos(a) * 200 * k), tgt: new THREE.Vector3(0, -6, 0) }; };
+    function flyTo(pos, tgt, dur = 1700, lift = 18, done) {
+      const midP = cam.pos.clone().lerp(pos, 0.5); midP.y = Math.max(cam.pos.y, pos.y) + lift;
+      fly = { p0: cam.pos.clone(), p1: pos.clone(), mid: midP, t0: cam.tgt.clone(), t1: tgt.clone(), start: performance.now(), dur, done };
+    }
+    const inwardOf = (sec, p) => (isSide(sec) ? new THREE.Vector3(0, 0, -Math.sign(p.z)) : new THREE.Vector3(-Math.sign(p.x), 0, 0));
+    function sectorPose(sec) {
+      const c = P(sec, Math.ceil(sec.rows / 2), Math.ceil(sec.seats / 2), 0);
+      const inw = inwardOf(sec, c);
+      const kz = zoom;
+      return { pos: c.clone().addScaledVector(inw, 21 * kz).add(new THREE.Vector3(0, 11 * kz, 0)), tgt: c.clone().add(new THREE.Vector3(0, 1, 0)) };
+    }
+    function seatPose(sec, r, k) {
+      const p = P(sec, r, k, 0), inw = inwardOf(sec, p);
+      const eye = p.clone().add(new THREE.Vector3(0, 1.15, 0)).addScaledVector(inw, 0.2);
+      const lookEnd = new THREE.Vector3(isSide(sec) ? p.x * 0.35 : p.x * 0.3, 0, isSide(sec) ? p.z * 0.05 : p.z * 0.35);
+      return { pos: eye, tgt: lookEnd };
+    }
+
+    // ---------- интерфейс ----------
+    const hint = $('.p3-hint'), tip = $('.p3-tip'), card = $('.p3-card'), bar = $('.p3-bar'), secsBox = $('.p3-secs');
+    const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    const zoomBox = $('.p3-zoom');
+    const setHint = (k) => { hint.style.visibility = ''; zoomBox.style.display = k === 'h_seat' ? 'none' : ''; // в кресле масштаб не нужен
+      { const f = $('.p3-ai'); const on = k === 'h_over'; f.style.display = on ? '' : 'none'; if (on) f.querySelector('.p3-ai-out').hidden = true; } // ЖИ только на общем виде
+      hint.textContent = s(touch && (k === 'h_over' || k === 'h_seat') ? `${k}_t` : k); hint.classList.remove('p3-in'); void hint.offsetWidth; hint.classList.add('p3-in'); };
+    const freeIn = (sec) => sec.rows * sec.seats - (sold[sec.id] || 0);
+    const placeTip = (x, y, dy) => { const r = page.querySelector('.p3').getBoundingClientRect(); tip.style.left = `${Math.min(x - r.left + 16, r.width - 240)}px`; tip.style.top = `${Math.max(y - r.top - dy, 70)}px`; };
+    // легенда цен и список секторов (кнопки — удобно на телефоне)
+    const kinds = [...new Set(sectors.map((x) => x.kind))].sort((a, b) => sectors.find((x) => x.kind === b).price - sectors.find((x) => x.kind === a).price);
+    // одна строка «цена → секторы»: сначала выбираешь цену (секторы этой цены подсвечиваются в 3D),
+    // под ней появляются только эти секторы — без длинной ленты и отдельной легенды
+    let priceKind = null;
+    const opBase = (sec) => (priceKind ? (sec.kind === priceKind ? 0.75 : 0.06) : OV_BASE);
+    const resetOverlays = () => overlays.forEach((o) => { o.material.opacity = opBase(o.userData.sec); });
+    function renderSecs() {
+      const list = priceKind ? sectors.filter((x) => x.kind === priceKind) : [];
+      secsBox.innerHTML = `<div class="p3-prices">${kinds.map((k) => `<button class="p3-price-chip${k === priceKind ? ' on' : ''}" data-kind="${k}" style="--c:${hexCss(KIND_COL[k] || 0x5fd38d)}"><i></i><span>${esc(kindName(k))}</span><b>${money(sectors.find((x) => x.kind === k).price)}</b></button>`).join('')}</div>
+        ${list.length ? `<div class="p3-sec-row">${list.map((sec) => `<button class="p3-sec" data-sec="${sec.id}" style="--c:${hexCss(KIND_COL[sec.kind] || 0x5fd38d)}"><b>${esc(sec.id)}</b><small>${s('free', { n: freeIn(sec) })}</small></button>`).join('')}</div>` : ''}`;
+      secsBox.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { priceKind = priceKind === b.dataset.kind ? null : b.dataset.kind; renderSecs(); resetOverlays(); }));
+      secsBox.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => toSector(sectors.find((x) => x.id === b.dataset.sec))));
+    }
+    renderSecs();
+    const showOverUi = (on) => { secsBox.hidden = !on; };
+    function showTip(sec, x, y) {
+      tip.hidden = false;
+      tip.innerHTML = `<b>${esc(s('sector'))} ${esc(sec.id)}</b><span class="p3-kind" style="--c:${hexCss(KIND_COL[sec.kind] || 0x5fd38d)}">${esc(kindName(sec.kind))}</span><span>${money(sec.price)}</span><small>${s('free', { n: freeIn(sec) })}</small>`;
+      placeTip(x, y, 70);
+    }
+    const seatsLabel = () => picks.map((id) => `${s('row', { r: id.split('-')[0] })} · ${s('seat', { s: id.split('-')[1] })}`);
+    function goBuy() {
+      try { sessionStorage.setItem('pick3d', JSON.stringify({ mid, sec: curSec.id, seats: picks })); } catch (e) { /* ignore */ }
+      location.hash = `#/stadium/${mid}/buy`;
+    }
+    function renderBar() {
+      updatePins();
+      const off = state !== 'sec' || !picks.length;
+      hint.style.visibility = off ? '' : 'hidden'; // подсказка не наезжает на панель выбранных мест
+      if (off) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.innerHTML = `<div class="p3-bar-l"><b>${s('picked', { n: picks.length })} · ${money(curSec.price * picks.length)}</b><small>${esc(s('sector'))} ${esc(curSec.id)} · ${esc(seatsLabel().join(', '))}</small></div>
+        <div class="p3-bar-r"><button class="btn btn-ghost-b btn-sm p3-view">${s('view')}</button><button class="btn btn-green btn-sm p3-buy">${s('buy')}</button></div>`;
+      bar.querySelector('.p3-view').addEventListener('click', () => { const [r, k] = picks[picks.length - 1].split('-').map(Number); toSeat(r, k); });
+      bar.querySelector('.p3-buy').addEventListener('click', goBuy);
+    }
+    // карточку места можно смахнуть пальцем вниз (свернуть) и потянуть вверх (развернуть); тап по полоске — то же
+    let cardMin = false, cdrag = null;
+    const setCardMin = (on) => { cardMin = on; card.classList.toggle('min', on); card.style.removeProperty('--dy'); };
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button:not(.p3-grip)')) return;
+      cdrag = { y: e.clientY, id: e.pointerId, moved: false, onGrip: !!e.target.closest('.p3-grip') };
+      card.setPointerCapture(e.pointerId); card.classList.add('drag');
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!cdrag || e.pointerId !== cdrag.id) return;
+      const dy = e.clientY - cdrag.y;
+      if (Math.abs(dy) > 6) cdrag.moved = true;
+      card.style.setProperty('--dy', `${cardMin ? Math.min(0, dy) * 0.4 : Math.max(0, dy)}px`);
+    });
+    const endCard = (e) => {
+      if (!cdrag || e.pointerId !== cdrag.id) return;
+      const dy = e.clientY - cdrag.y, was = cdrag; cdrag = null; card.classList.remove('drag');
+      if (!was.moved) { if (was.onGrip || cardMin) setCardMin(!cardMin); else card.style.removeProperty('--dy'); return; }
+      setCardMin(cardMin ? dy > -30 : dy > 50);
+    };
+    card.addEventListener('pointerup', endCard); card.addEventListener('pointercancel', endCard);
+    function showCard() {
+      const sec = curSec, [r, k] = viewSeat, inf = window.Stadium3D.info(sec, r, k);
+      card.hidden = false; card.classList.remove('p3-up'); void card.offsetWidth; card.classList.add('p3-up');
+      card.classList.toggle('min', cardMin);
+      card.innerHTML = `<button class="p3-grip" type="button" aria-label="${s('collapse')}"></button><div class="p3-mini">${esc(sec.id)} · ${esc(picks.map((id) => id.replace('-', '/')).join(', '))}</div><div class="p3-card-l"><small>${esc(s('sector'))} ${esc(sec.id)} · ${esc(kindName(sec.kind))}</small>
+          <b>${s('row', { r })} · ${s('seat', { s: k })}</b>
+          <div class="p3-stats"><span><b>${inf.dist.toFixed(0)} м</b>${s('to_pitch')}</span><span><b>${inf.height.toFixed(1)} м</b>${s('height')}</span><span><b>${inf.angle}°</b>${s('angle')}</span></div>
+          ${picks.length > 1 ? `<div class="p3-chips">${picks.map((id) => `<button class="chip${id === `${r}-${k}` ? ' on' : ''}" data-seat="${id}">${esc(id.replace('-', '/'))}</button>`).join('')}</div>` : ''}</div>
+        <div class="p3-card-r"><b class="p3-price">${money(sec.price * picks.length)}</b><small>${s('seats_n', { n: picks.length })}</small><button class="btn btn-green p3-buy">${s('buy')}</button></div>`;
+      card.querySelector('.p3-buy').addEventListener('click', goBuy);
+      card.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => { const [rr, kk] = b.dataset.seat.split('-').map(Number); if (`${rr}-${kk}` !== `${r}-${k}`) toSeat(rr, kk); }));
+    }
+
+    // ---------- переходы ----------
+    function clearSector() {
+      const sec = curSec; if (!sec) return;
+      const ids = [...taken, ...picks]; taken = new Set(); picks = []; hoverSeat = null;
+      ids.forEach((id) => refreshSeat(sec, id));
+    }
+    function toOverview() {
+      clearSector();
+      state = 'flying'; curSec = null; viewSeat = null; card.hidden = true; bar.hidden = true; mark.visible = false; ringM.visible = false; updatePins();
+      overlays.forEach((o) => { o.visible = true; }); resetOverlays();
+      const pose = overPose(orbit);
+      flyTo(pose.pos, pose.tgt, 1800, 30, () => { state = 'over'; showOverUi(true); });
+      setHint('h_over');
+    }
+    // перелёт к сектору; промис — когда камера долетела и занятые места загружены
+    function toSector(sec, keepPicks) {
+      if (curSec && curSec !== sec) clearSector();
+      state = 'flying'; curSec = sec; viewSeat = null; hoverSec = null; tip.hidden = true; card.hidden = true; bar.hidden = true; showOverUi(false);
+      mark.visible = false; ringM.visible = false;
+      if (!keepPicks) { const old = picks; picks = []; old.forEach((id) => refreshSeat(sec, id)); }
+      overlays.forEach((o) => { o.visible = o.userData.sec === sec; o.material.opacity = 0; });
+      const pose = sectorPose(sec);
+      const arrived = new Promise((res) => flyTo(pose.pos, pose.tgt, 1900, 26, () => { state = 'sec'; setHint('h_sec'); renderBar(); res(); }));
+      const loaded = api(`/stadium/matches/${mid}/sectors/${sec.id}`).then((sv) => { taken = new Set(sv.taken); taken.forEach((id) => refreshSeat(sec, id)); }).catch(() => {});
+      return Promise.all([arrived, loaded]);
+    }
+    function togglePick(r, k) {
+      const id = `${r}-${k}`;
+      if (taken.has(id)) { toast(s('taken')); return; }
+      if (isPicked(id)) picks = picks.filter((x) => x !== id);
+      else if (picks.length >= 6) { toast(s('max6')); return; }
+      else picks.push(id);
+      refreshSeat(curSec, id); renderBar();
+    }
+    function toSeat(r, k) {
+      const sec = curSec, id = `${r}-${k}`;
+      if (taken.has(id)) { toast(s('taken')); return; }
+      if (!isPicked(id)) { picks.push(id); refreshSeat(sec, id); }
+      state = 'flying'; viewSeat = [r, k]; tip.hidden = true; bar.hidden = true; card.hidden = true; updatePins();
+      if (hoverSeat) { const h = hoverSeat; hoverSeat = null; refreshSeat(sec, h); }
+      const p = P(sec, r, k, 0);
+      mark.position.set(p.x, p.y + 0.66, p.z); mark.visible = true;
+      ringM.position.set(p.x, p.y + 0.45, p.z); ringM.visible = true;
+      const pose = seatPose(sec, r, k);
+      look.yaw = look.tYaw = look.pitch = look.tPitch = 0; look.base = pose;
+      flyTo(pose.pos, pose.tgt, 2300, 6, () => { state = 'seat'; mark.visible = false; ringM.visible = false; setHint('h_seat'); showCard(); });
+    }
+    $('.p3-back').addEventListener('click', () => {
+      if (viewSeat) {
+        viewSeat = null; card.hidden = true; mark.visible = false; ringM.visible = false; state = 'flying';
+        const pose = sectorPose(curSec); flyTo(pose.pos, pose.tgt, 1500, 8, () => { state = 'sec'; setHint('h_sec'); renderBar(); });
+      } else if (curSec) toOverview(); else location.hash = '#/stadium';
+    });
+    // масштаб: кнопки и колесо мыши (вид сверху и вид на сектор)
+    const setZoom = (z) => {
+      zoom = clamp(z, 0.55, 1.5);
+      if (curSec && !viewSeat && (state === 'sec' || pinch)) { const pose = sectorPose(curSec); flyTo(pose.pos, pose.tgt, pinch ? 120 : 350, 0, () => { state = 'sec'; }); state = 'flying'; }
+    };
+    page.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => setZoom(zoom + Number(b.dataset.z) * 0.15)));
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (state === 'over' || state === 'sec') setZoom(zoom + Math.sign(e.deltaY) * 0.08); }, { passive: false });
+
+    // ---------- ЖИ-кеңесші прямо в 3D ----------
+    const aiForm = $('.p3-ai'), aiOut = $('.p3-ai-out');
+    aiForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = aiForm.q.value.trim(); if (!q) return;
+      aiOut.hidden = false; aiOut.innerHTML = `<span class="ai-dots"></span> ${s('ai_wait')}`;
+      try {
+        const r = await api('/ai/seats', { method: 'POST', body: { text: q, kind: 'stadium', event_id: mid, sun_sectors: [] } });
+        const said = r.source === 'ai' && r.prefs.summary ? `<b>${s('ai_said')}:</b> «${esc(r.prefs.summary)}»` : `<span class="muted">${s('ai_rules')}</span>`;
+        if (!r.result) { aiOut.innerHTML = `${said}<br>${s('ai_none')}`; return; }
+        const sec = sectors.find((x) => x.id === r.result.sector);
+        aiOut.innerHTML = `${said}<br>✅ ${esc(s('sector'))} ${esc(sec.id)} · ${esc(r.result.seats.map((x) => x.replace('-', '/')).join(', '))} · ${money(r.result.total)}`;
+        await toSector(sec);
+        r.result.seats.filter((id) => !taken.has(id)).forEach((id) => { if (!isPicked(id)) { picks.push(id); refreshSeat(sec, id); } });
+        renderBar();
+        if (picks.length) { const [rr, kk] = picks[0].split('-').map(Number); setTimeout(() => toSeat(rr, kk), 600); }
+      } catch (err) { aiOut.textContent = K().errMsg(err); }
+    });
+
+    // ---------- указатель: наведение, нажатие, перетаскивание ----------
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    let down = null, lastMove = null;
+    const pick = (x, y, objs) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return ray.intersectObjects(objs, false)[0] || null;
+    };
+    // ближайшее к точке луча кресло сектора
+    function seatAt(sec, point) {
+      let best = null, bd = 1e9;
+      for (let r = 1; r <= sec.rows; r++) for (let k = 1; k <= sec.seats; k++) {
+        const p = window.Stadium3D.seatPos(sec, r, k), dd = (p.x - point.x) ** 2 + (p.y + 0.62 - point.y) ** 2 + (p.z - point.z) ** 2;
+        if (dd < bd) { bd = dd; best = [r, k]; }
+      }
+      return bd < 0.9 ? best : null;
+    }
+    const curOverlay = () => overlays.find((o) => o.userData.sec === curSec);
+    function hover(x, y) {
+      if (state === 'over') {
+        const hit = pick(x, y, overlays);
+        const sec = hit ? hit.object.userData.sec : null;
+        if (sec !== hoverSec) { overlays.forEach((o) => { o.material.opacity = o.userData.sec === sec ? OV_HOVER : opBase(o.userData.sec); }); hoverSec = sec; canvas.style.cursor = sec ? 'pointer' : 'grab'; }
+        if (sec) showTip(sec, x, y); else tip.hidden = true;
+      } else if (state === 'sec') {
+        const hit = pick(x, y, [curOverlay()]);
+        const st = hit ? seatAt(curSec, hit.point) : null;
+        const id = st ? `${st[0]}-${st[1]}` : null;
+        const hv = id && !taken.has(id) && !isPicked(id) ? id : null;
+        if (hv !== hoverSeat) { const old = hoverSeat; hoverSeat = hv; if (old) refreshSeat(curSec, old); if (hv) refreshSeat(curSec, hv); }
+        canvas.style.cursor = id && !taken.has(id) ? 'pointer' : 'default';
+        if (st) { tip.hidden = false; tip.innerHTML = `<b>${s('row', { r: st[0] })} · ${s('seat', { s: st[1] })}</b><span>${taken.has(id) ? s('taken') : money(curSec.price)}</span>`; placeTip(x, y, 60); } else tip.hidden = true;
+      }
+    }
+    const touches = new Map(); let pinch = null;
+    const pinchDist = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    canvas.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 2) { pinch = { d: pinchDist(), z: zoom }; down = null; } });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!touches.has(e.pointerId)) return;
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && touches.size === 2 && (state === 'over' || (curSec && !viewSeat))) setZoom(pinch.z * (pinch.d / Math.max(20, pinchDist())));
+    });
+    const endTouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2 && pinch) { pinch = null; down = null; } };
+    canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
+    canvas.addEventListener('pointerdown', (e) => { if (pinch) return; down = { x: e.clientX, y: e.clientY, orbit, yaw: look.tYaw, pitch: look.tPitch, moved: false }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      lastMove = [e.clientX, e.clientY];
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) down.moved = true;
+      if (down.moved && state === 'over') { orbit = down.orbit - dx * 0.006; orbitDrag = performance.now(); tip.hidden = true; }
+      if (down.moved && state === 'seat') { look.tYaw = clamp(down.yaw - dx * 0.004, -1.3, 1.3); look.tPitch = clamp(down.pitch + dy * 0.003, -0.5, 0.45); }
+    });
+    canvas.addEventListener('pointerleave', () => { tip.hidden = true; lastMove = null; });
+    canvas.addEventListener('pointerup', (e) => {
+      const was = down; down = null;
+      if (!was || was.moved) return;
+      if (state === 'over') { const hit = pick(e.clientX, e.clientY, overlays); if (hit) toSector(hit.object.userData.sec); }
+      else if (state === 'sec') { const hit = pick(e.clientX, e.clientY, [curOverlay()]); const st = hit && seatAt(curSec, hit.point); if (st) togglePick(st[0], st[1]); }
+    });
+
+    // ---------- кадр ----------
+    const start = overPose(orbit);
+    cam.pos.set(start.pos.x * 1.6, 260, start.pos.z * 1.6); cam.tgt.copy(start.tgt);
+    flyTo(start.pos, start.tgt, 2600, 0, () => { state = 'over'; });
+    setHint('h_over');
+    const dir = new THREE.Vector3();
+    let lastT = performance.now();
+    const frame = (now) => {
+      if (!ctx) return;
+      const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      if (fly) {
+        const t = clamp((now - fly.start) / fly.dur, 0, 1), kk = ease(t);
+        const a = (1 - kk) * (1 - kk), b = 2 * (1 - kk) * kk, c = kk * kk;
+        cam.pos.set(a * fly.p0.x + b * fly.mid.x + c * fly.p1.x, a * fly.p0.y + b * fly.mid.y + c * fly.p1.y, a * fly.p0.z + b * fly.mid.z + c * fly.p1.z);
+        cam.tgt.lerpVectors(fly.t0, fly.t1, kk);
+        if (t >= 1) { const done = fly.done; fly = null; if (done) done(); }
+      } else if (state === 'over') {
+        // медленное вращение, пока пользователь ничего не трогает
+        if (!down && !hoverSec && (!orbitDrag || now - orbitDrag > 1500)) orbit += dt * 0.05;
+        const pose = overPose(orbit); cam.pos.lerp(pose.pos, 0.12); cam.tgt.lerp(pose.tgt, 0.12);
+      } else if (state === 'seat' && look.base) {
+        look.yaw += (look.tYaw - look.yaw) * 0.12; look.pitch += (look.tPitch - look.pitch) * 0.12;
+        dir.subVectors(look.base.tgt, look.base.pos).normalize();
+        const yaw = Math.atan2(dir.x, -dir.z) + look.yaw, pitch = Math.asin(dir.y) + look.pitch;
+        cam.pos.copy(look.base.pos);
+        cam.tgt.set(cam.pos.x + Math.sin(yaw) * Math.cos(pitch), cam.pos.y + Math.sin(pitch), cam.pos.z - Math.cos(yaw) * Math.cos(pitch));
+      }
+      // навес: сверху полупрозрачный, у сектора и в кресле — почти обычный
+      const roofWant = curSec ? 0.85 : 0.5;
+      roofOp += (roofWant - roofOp) * 0.06;
+      roofParts.forEach((o) => { o.material.opacity = roofOp; o.material.depthWrite = roofOp > 0.95; });
+      // угол обзора шире, когда камера в кресле
+      const wantFov = viewSeat ? (portrait() ? 80 : 68) : (portrait() ? 66 : 50);
+      camera.fov += (wantFov - camera.fov) * 0.06; camera.updateProjectionMatrix();
+      camera.position.copy(cam.pos); camera.lookAt(cam.tgt);
+      if (mark.visible) { const ph = (now / 900) % 1; mark.scale.setScalar(1 + 0.12 * Math.sin(now / 160)); ringM.scale.setScalar(1 + ph * 1.4); ringM.material.opacity = 0.9 * (1 - ph); }
+      if (lastMove && !down && !fly) hover(lastMove[0], lastMove[1]);
+      renderer.render(scene, camera);
+      ctx.raf = requestAnimationFrame(frame);
+    };
+    ctx.raf = requestAnimationFrame(frame);
+  };
+})();

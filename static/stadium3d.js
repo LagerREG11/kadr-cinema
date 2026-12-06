@@ -91,8 +91,9 @@
     s.quadraticCurveTo(-hx, hz, -hx, hz - r); s.lineTo(-hx, -hz + r); s.quadraticCurveTo(-hx, -hz, -hx + r, -hz);
     return s;
   }
+  function ovalShape(ax, az) { const s = new THREE.Shape(); s.absellipse(0, 0, ax, az, 0, Math.PI * 2, false, 0); return s; }
   function ring(outer, inner, depth, mat) {
-    const sh = rrectShape(...outer);
+    const sh = outer.length === 2 ? ovalShape(...outer) : rrectShape(...outer);
     sh.holes.push(rrectShape(...inner));
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 24 }), mat);
     m.rotation.x = -Math.PI / 2;
@@ -194,10 +195,11 @@
     standBlock(62, PL / 2 + GAP_END - 0.4, false);
     // высокая светло-серая стена за трибунами и в открытых углах
     const wallH = FIRST_H + ROWS * ROW_H + 7;
+    const outer = []; // серые стены за трибунами — в 3D-выборе места (pick3d.js) они скрыты, фасад остаётся
     const wx = PL / 2 + GAP_END + DEPTH + 0.6, wz = PW / 2 + GAP_SIDE + DEPTH + 0.6;
     [[wx * 2 + 2, 0, -wz, 0], [wx * 2 + 2, 0, wz, 0], [wz * 2 + 2, wx, 0, Math.PI / 2], [wz * 2 + 2, -wx, 0, Math.PI / 2]].forEach(([len, x, z, ry2]) => {
       const w = new THREE.Mesh(new THREE.BoxGeometry(len, wallH, 0.5), wallPanel);
-      w.position.set(x, wallH / 2, z); w.rotation.y = ry2; scene.add(w);
+      w.position.set(x, wallH / 2, z); w.rotation.y = ry2; scene.add(w); outer.push(w);
     });
 
     // места: одна InstancedMesh на все ~11 000 кресел
@@ -288,13 +290,17 @@
 
     // крыша-козырёк с белыми фермами
     const ry = FIRST_H + ROWS * ROW_H + 8;
-    const outerR = [PL / 2 + GAP_END + DEPTH + 4, PW / 2 + GAP_SIDE + DEPTH + 4, 34];
+    // как на фото: овальная песочная крыша над всей чашей, вырез над полем, по краю выреза — белые фермы
+    const OVAL = [104, 88];
+    const outerR = [OVAL[0], OVAL[1], 0];
     const innerR = [PL / 2 + GAP_END + 3, PW / 2 + GAP_SIDE + 2, 16];
-    const roof = ring(outerR, innerR, 0.6, new THREE.MeshStandardMaterial({ color: 0x8e8f8c, metalness: 0.3, roughness: 0.7, side: THREE.DoubleSide }));
+    const roof = ring(OVAL, innerR, 0.6, new THREE.MeshStandardMaterial({ color: 0xc9ad7c, metalness: 0.05, roughness: 0.85, side: THREE.DoubleSide }));
     roof.position.y = ry; scene.add(roof);
-    const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.25, 3.4, 0.25), new THREE.MeshStandardMaterial({ color: 0xd8c27a, metalness: 0.4, roughness: 0.5 }), 140);
-    for (let i = 0; i < 140; i++) {
-      const a = (i / 140) * Math.PI * 2;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2c230, emissive: 0x3a2c00, roughness: 0.5, side: THREE.DoubleSide }));
+    rim.scale.set(OVAL[0] + 0.15, 1.3, OVAL[1] + 0.15); rim.position.y = ry + 0.15; scene.add(rim);
+    const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 3.2, 0.22), new THREE.MeshStandardMaterial({ color: 0xf4f4f2, metalness: 0.2, roughness: 0.4 }), 170);
+    for (let i = 0; i < 170; i++) {
+      const a = (i / 170) * Math.PI * 2;
       const k = 1 / Math.max(Math.abs(Math.cos(a)) / innerR[0], Math.abs(Math.sin(a)) / innerR[1]);
       dummy.position.set(Math.cos(a) * k, ry + 1.5, Math.sin(a) * k);
       dummy.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
@@ -306,15 +312,22 @@
     lightRing.position.y = ry - 0.35; scene.add(lightRing);
 
     // жёлтый решётчатый фасад
-    const facadeTex = canvasTex(512, 128, (g, w, h) => {
-      g.fillStyle = '#2a2620'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#f2c230'; g.lineWidth = 7;
-      for (let x = -h; x < w + h; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h, h); g.stroke(); g.beginPath(); g.moveTo(x + h, 0); g.lineTo(x, h); g.stroke(); }
-      g.fillStyle = '#f2c230'; g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, w, 6);
+    const facadeTex = canvasTex(512, 256, (g, w, h) => {
+      const gl = g.createLinearGradient(0, 0, 0, h); gl.addColorStop(0, '#2b3238'); gl.addColorStop(1, '#161a1e');
+      g.fillStyle = gl; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(120,140,155,.35)'; g.lineWidth = 2;
+      for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x, h - 20); g.stroke(); }
+      g.strokeStyle = '#f2c230'; g.lineWidth = 13; g.lineJoin = 'miter';
+      // крупные V и перевёрнутые V — как треугольная сетка фасада
+      for (let x = -128; x < w + 128; x += 128) {
+        g.beginPath(); g.moveTo(x, 22); g.lineTo(x + 64, h - 22); g.lineTo(x + 128, 22); g.stroke();
+        g.beginPath(); g.moveTo(x + 64, h - 22); g.lineTo(x + 96, 120); g.lineTo(x + 128, h - 22); g.stroke();
+      }
+      g.fillStyle = '#f2c230'; g.fillRect(0, 0, w, 22); g.fillRect(0, h - 22, w, 22);
     });
-    facadeTex.wrapS = THREE.RepeatWrapping; facadeTex.repeat.set(28, 1);
-    const fac = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 128, 1, true), new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.7, side: THREE.DoubleSide }));
-    fac.scale.set(outerR[0] + 6, ry, outerR[1] + 6); fac.position.y = ry / 2; scene.add(fac);
+    facadeTex.wrapS = THREE.RepeatWrapping; facadeTex.repeat.set(34, 1);
+    const fac = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 160, 1, true), new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide }));
+    fac.scale.set(OVAL[0], ry, OVAL[1]); fac.position.y = ry / 2; scene.add(fac);
 
     // большие LED-экраны на стене в открытых углах между трибунами (как на фото), по диагонали
     const away = (match && match.away) || '';
@@ -332,19 +345,38 @@
     const cx0 = 57.5, cz0 = 40.5; // внутри фасада, между краями трибун
     [[1, 1], [-1, -1]].forEach(([sx, sz]) => {
       const g = new THREE.Group();
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(22, FIRST_H + ROWS * ROW_H + 7, 0.6), wallPanel);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(28, FIRST_H + ROWS * ROW_H + 7, 0.6), wallPanel);
       wall.position.set(0, (FIRST_H + ROWS * ROW_H + 7) / 2, -1.2);
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(17.2, 9.2, 0.6), frameMat); frame.position.set(0, 12, -0.5);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
-      scr.position.set(0, 12, -0.15);
-      const sub = new THREE.Mesh(new THREE.BoxGeometry(12, 6.6, 3), wallPanel); sub.position.set(0, 3.3, -0.2);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(21.2, 11.2, 0.6), frameMat); frame.position.set(0, 11.5, -0.5);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(20, 10), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+      scr.position.set(0, 11.5, -0.15);
+      const sub = new THREE.Mesh(new THREE.BoxGeometry(12, 5.6, 3), wallPanel); sub.position.set(0, 2.8, -0.2);
       const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3.4), frameMat); gate.position.set(0, 1.7, 1.31);
       g.add(wall, frame, scr, sub, gate);
       g.position.set(sx * cx0, 0, sz * cz0);
       g.lookAt(0, 0, 0);
       scene.add(g);
     });
-    return { scene };
+    // углы между трибунами закрыты высокой стеной (как на фото Қайсар Арены): серый объём от пола до навеса,
+    // лицевая грань — в плоскости стены с экраном; в двух углах без экрана — тёмный проход внизу
+    const cn = new THREE.Vector2(cx0, cz0).normalize(), cd = Math.hypot(cx0, cz0) + 0.85; // грань чуть позади экрана, чтобы его не закрыть
+    const sideEnd = 49, endEnd = 31; // концы боковых (по x) и торцевых (по z) трибун
+    const za = (cd - cn.x * sideEnd) / cn.y, xb = (cd - cn.y * endEnd) / cn.x;
+    const cornerMat = new THREE.MeshStandardMaterial({ color: 0xb4b6b9, roughness: 0.9, side: THREE.DoubleSide });
+    [[1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([sx, sz], i) => {
+      const pts = [[sideEnd, za], [sideEnd, wz], [wx, wz], [wx, endEnd], [xb, endEnd]];
+      const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(sx * x, -sz * z)));
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: wallH, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, cornerMat); scene.add(m); outer.push(m);
+      if (i >= 2) { // проход для зрителей в углу без экрана
+        const gate = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.6), frameMat);
+        const gx = (sideEnd + xb) / 2, gz = (za + endEnd) / 2;
+        gate.position.set(sx * (gx - cn.x * 0.05), 1.8, sz * (gz - cn.y * 0.05));
+        gate.lookAt(0, 1.8, 0); scene.add(gate);
+      }
+    });
+    return { scene, seats, backs, roof, fins, lightRing, rim, outer };
   }
 
   let ctx = null;
@@ -423,5 +455,6 @@
     ctx.renderer.dispose(); ctx.renderer.forceContextLoss();
     ctx = null;
   }
-  window.Stadium3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, addSky, canvasTex, sunAt };
+  // build — сцена целиком (для демо-выбора места в 3D: pick3d.js)
+  window.Stadium3D = { available: () => typeof window.THREE !== 'undefined', open, close, info, seatPos, addSky, canvasTex, sunAt, build };
 })();
