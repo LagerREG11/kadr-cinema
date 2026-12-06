@@ -1344,3 +1344,5 @@ select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
 .p3-card.min .p3-price { font-size: 16px; }
 .p3-card.min .p3-buy { padding: 8px 14px; }
 @media (max-width: 640px) { .p3-sec-row { max-width: 100%; padding: 2px 12px; box-sizing: border-box; } }
+/* бағалар қатары тар экранда келесі жолға түседі, шетке шықпайды */
+.p3-prices { flex-wrap: wrap; justify-content: center; border-radius: 18px; max-width: calc(100% - 24px); box-sizing: border-box; overflow: visible; }
