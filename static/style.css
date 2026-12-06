@@ -1346,3 +1346,15 @@ select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
 @media (max-width: 640px) { .p3-sec-row { max-width: 100%; padding: 2px 12px; box-sizing: border-box; } }
 /* бағалар қатары тар экранда келесі жолға түседі, шетке шықпайды */
 .p3-prices { flex-wrap: wrap; justify-content: center; border-radius: 18px; max-width: calc(100% - 24px); box-sizing: border-box; overflow: visible; }
+/* iPhone: шапка и нижние панели не заходят под «чёлку» и полоску «домой» */
+.p3 { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+.p3-top { top: calc(14px + var(--sat)); }
+.p3-hint { bottom: calc(26px + var(--sab)); }
+.p3-secs { bottom: calc(74px + var(--sab)); }
+.p3-bar { bottom: calc(64px + var(--sab)); }
+.p3-card { bottom: calc(76px + var(--sab)); }
+@media (min-width: 641px) { .p3-ai { top: calc(14px + var(--sat)); } }
+@media (max-width: 640px) {
+  .p3-ai { top: calc(102px + var(--sat)); }
+  .p3-zoom { top: calc(176px + var(--sat)); }
+}

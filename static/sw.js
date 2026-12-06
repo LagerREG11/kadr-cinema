@@ -1,6 +1,6 @@
 /* Service worker 3D Ticket: приложение открывается без интернета, билеты доступны офлайн.
    Свои файлы — «сначала сеть» (сразу видны обновления), библиотеки с CDN — «сначала кэш». */
-const VERSION = '3dt-v27';
+const VERSION = '3dt-v28';
 const SHELL = `${VERSION}-shell`;
 const API = '3dt-api';
 const CDN = '3dt-cdn';
