@@ -188,7 +188,7 @@
       const w = P(sec, 1, 1, 0).distanceTo(P(sec, 1, sec.seats, 0));
       const vf = THREE.MathUtils.degToRad(portrait() ? 66 : 50), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
       const dist = Math.max((w * 0.62) / Math.tan(hf / 2), 7.5 / Math.tan(vf / 2), 12) * zoom;
-      return { pos: c.clone().addScaledVector(inw, dist).add(new THREE.Vector3(0, 2.5, 0)), tgt: c.clone().add(new THREE.Vector3(0, 0.6, 0)) };
+      return { pos: c.clone().addScaledVector(inw, dist).add(new THREE.Vector3(0, 6.5, 0)), tgt: c.clone().add(new THREE.Vector3(0, 0.3, 0)) }; // чуть сверху — скамейки запасных не закрывают первые ряды
     }
     function seatPose(sec, r, k) {
       const p = P(sec, r, k, 0), inw = inwardOf(sec, p);
@@ -263,13 +263,13 @@
       hint.style.visibility = off ? '' : 'hidden'; // подсказка не наезжает на панель выбранных мест
       if (off) { bar.hidden = true; return; }
       bar.hidden = false;
-      bar.innerHTML = `<div class="p3-bar-l"><b>${s('picked', { n: picks.length })} · ${money(curSec.price * picks.length)}</b><small>${esc(s('sector'))} ${esc(curSec.id)} · ${esc(seatsLabel().join(', '))}</small></div>
-        <div class="p3-bar-r"><button class="btn btn-ghost-b btn-sm p3-view">${s('view')}</button><button class="btn btn-green btn-sm p3-buy">${s('buy')}</button></div>`;
+      bar.innerHTML = `<b class="p3-bar-l">${esc(curSec.id)} · ${esc(picks.map((id) => id.replace('-', '/')).join(', '))}</b>
+        <div class="p3-bar-r"><button class="icon-btn p3-view" aria-label="${esc(s('view'))}" title="${esc(s('view'))}">👁</button><button class="btn btn-green p3-buy">${s('buy')} · ${money(curSec.price * picks.length)}</button></div>`;
       bar.querySelector('.p3-view').addEventListener('click', () => { const [r, k] = picks[picks.length - 1].split('-').map(Number); toSeat(r, k); });
       bar.querySelector('.p3-buy').addEventListener('click', goBuy);
     }
     // карточку места можно смахнуть пальцем вниз (свернуть) и потянуть вверх (развернуть); тап по полоске — то же
-    let cardMin = false, cdrag = null;
+    let cardMin = true, cdrag = null;
     const setCardMin = (on) => { cardMin = on; card.classList.toggle('min', on); card.style.removeProperty('--dy'); };
     card.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button:not(.p3-grip)')) return;

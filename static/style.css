@@ -1425,3 +1425,17 @@ select option, select optgroup { background: #1d1c21; color: #f3f3f5; }
   .p3-bottom-row .p3-prices { max-width: 100%; }
 }
 @media (pointer: coarse) { .p3-zoom { display: none !important; } }
+/* одна строка снизу везде: «W3 · 8/16» слева, «Сатып алу · сумма» справа */
+.p3-bar { flex-direction: row !important; align-items: center !important; padding: 12px 14px 12px 18px; border-radius: 20px; }
+.p3-bar-l { flex: 1; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p3-bar-r { display: flex !important; align-items: center; gap: 8px; flex: none; }
+.p3-bar .p3-view { background: rgba(255,255,255,.08); font-size: 17px; }
+.p3-bar .p3-buy, .p3-card.min .p3-buy { border-radius: 999px; padding: 10px 18px; white-space: nowrap; }
+.p3-card.min .p3-price { display: none; }
+.p3-card.min .p3-mini { font-size: 16px; }
+@media (max-width: 640px) {
+  .p3-bar { padding: 10px 10px 10px 14px; }
+  .p3-bar-l { font-size: 15px; }
+  .p3-bar .p3-view { width: 34px; height: 34px; font-size: 15px; }
+  .p3-bar .p3-buy, .p3-card.min .p3-buy { padding: 9px 13px; font-size: 14px; }
+}
