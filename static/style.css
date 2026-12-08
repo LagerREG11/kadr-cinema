@@ -1636,3 +1636,76 @@ input, select, textarea { border-radius: 10px !important; }
 .logo-img { display: block; height: 34px; width: auto; }
 .logo-img-mark { display: none; }
 @media (max-width: 760px) { .logo-img-full { display: none; } .logo-img-mark { display: block; height: 32px; } }
+
+/* ===== подвал и информационные страницы ===== */
+.foot { max-width: none; padding: 0; margin-top: 56px; background: #f1eadb; color: #1b1a17; text-align: left; }
+.foot-in { max-width: 1120px; margin: 0 auto; padding: 36px 16px 28px; display: grid; grid-template-columns: 1.2fr 2fr; gap: 20px 40px; }
+.foot-brand { display: flex; flex-direction: column; gap: 12px; }
+.foot-brand img { width: 56px; height: auto; }
+.foot-brand p { margin: 0; color: #4d473d; font-size: 14px; max-width: 320px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-content: flex-start; }
+.foot-links a { color: #1b1a17; font-weight: 600; font-size: 14px; border-bottom: 1px solid transparent; }
+.foot-links a:hover { border-bottom-color: #1b1a17; }
+.foot-legal { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 16px; border-top: 1px solid #d8ceb9; font-size: 12px; color: #6b655a; }
+.info-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 24px; }
+.info-nav a { padding: 7px 14px; border-radius: 999px; background: #161616; color: #bdbdbd; font-size: 13px; font-weight: 600; }
+.info-nav a.on { background: #f1eadb; color: #1b1a17; }
+.info-doc { background: #f1eadb; color: #1b1a17; border-radius: 12px; padding: 32px 36px 28px; max-width: 760px; }
+.info-doc h1 { color: #1b1a17; font-family: var(--cond); font-size: 40px; margin-bottom: 18px; }
+.info-doc h2 { font-family: var(--cond); font-size: 20px; text-transform: uppercase; letter-spacing: .02em; margin: 22px 0 6px; color: #1b1a17; }
+.info-doc p { margin: 0 0 10px; line-height: 1.6; color: #2b2925; }
+.info-upd { margin-top: 20px !important; font-size: 13px; color: #6b655a !important; }
+@media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; padding-bottom: 96px; } .info-doc { padding: 22px 18px; } .info-doc h1 { font-size: 30px; } }
+
+/* ===== единый стиль: всё, что «билет» или «бланк», — на той же кремовой бумаге, что и главная ===== */
+.st-match, .th-show, .auth-card, .city-card, .ticket, .info-doc {
+  --pk: #1b1a17; --pm: #6b655a; --pl: #d8ceb9;
+  background: #f1eadb !important; color: var(--pk); border: 0; box-shadow: 0 14px 30px rgba(0,0,0,.45);
+}
+.st-match :is(b, h2, h3, h1, strong), .th-show :is(b, h2, h3, h1, strong), .auth-card :is(h1, h2, b), .city-card :is(h1, h2, b), .ticket :is(h1, h2, h3, b, strong) { color: var(--pk); }
+.st-match :is(small, .muted, .small, span), .th-show :is(small, .muted, .small, span), .auth-card :is(.muted, .hint, .switch, label > span), .city-card :is(.muted, label > span), .ticket :is(.muted, small) { color: var(--pm) !important; }
+.auth-card .switch a, .city-card a { color: var(--pk); font-weight: 700; text-decoration: underline; }
+/* поля ввода на бумаге */
+:is(.auth-card, .city-card) :is(input, select, textarea) { background: #fbf6ec !important; border: 1px solid var(--pl) !important; color: var(--pk) !important; }
+:is(.auth-card, .city-card) :is(input, select, textarea):focus { border-color: var(--pk) !important; outline: none; }
+:is(.auth-card, .city-card) .pw-eye { color: var(--pm); }
+/* главная кнопка на бумаге — чёрная, второстепенная — контурная */
+:is(.st-match, .th-show, .auth-card, .city-card, .ticket) .btn-green { background: #1b1a17; color: #f1eadb; }
+:is(.st-match, .th-show, .auth-card, .city-card, .ticket) .btn-green:hover:not(:disabled) { background: #33302a; }
+:is(.st-match, .th-show, .auth-card, .city-card, .ticket) :is(.btn-ghost-b, .btn-white) { background: transparent; color: var(--pk); box-shadow: inset 0 0 0 1.5px var(--pk); }
+.ticket .t-refund { color: #8a2f2f; box-shadow: inset 0 0 0 1.5px #8a2f2f; }
+/* матчи и спектакли — билеты с вырезами по бокам */
+.st-match, .th-show { position: relative; border-radius: 10px; overflow: visible; }
+.st-match::before, .st-match::after, .th-show::before, .th-show::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #0a0a0a; }
+.st-match::before, .th-show::before { left: -8px; } .st-match::after, .th-show::after { right: -8px; }
+.st-match:hover, .th-show:hover { background: #f6f0e3 !important; transform: translateY(-2px); }
+.st-match b { font-family: var(--cond); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: -.01em; }
+.st-match > small:first-child { font-family: var(--cond); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #2c6e49 !important; }
+.th-show { padding: 12px 18px 12px 12px; }
+/* вход: логотип вместо значка, кнопка Google и блок «без регистрации» */
+.auth-logo { align-self: center; height: 46px; width: auto; margin-bottom: 10px; }
+.auth-card h1 { font-family: var(--cond); font-weight: 800; letter-spacing: 0; }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--pm); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--pl); }
+.g-btn { display: flex; justify-content: center; min-height: 44px; }
+#page.auth { flex-direction: column; gap: 16px; align-items: stretch; }
+.guest-card h2 { font-family: var(--cond); font-weight: 800; font-size: 22px; margin: 0 0 4px; text-transform: uppercase; }
+.guest-card .muted.small:last-child { margin-top: 10px; }
+/* билеты в «Моих билетах» */
+.ticket { border-radius: 12px; }
+.ticket .t-qr { background: #fff; border-radius: 8px; }
+.night-mark { display: block; font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.city-card .city-opt { background: #fbf6ec; color: #1b1a17; border: 1px solid #d8ceb9; border-radius: 8px; }
+.city-card .city-opt:hover { border-color: #1b1a17; }
+.city-card .city-opt.on { background: #1b1a17; color: #f1eadb; border-color: #1b1a17; }
+.city-card .modal-x { background: transparent; color: #1b1a17; box-shadow: inset 0 0 0 1px #d8ceb9; }
+.city-card .modal-x svg { stroke: #1b1a17; }
+.city-card .city-head h2 { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 22px; }
+/* вход как у больших сервисов: крупная кнопка Google сверху, затем «или» и email */
+.g-wrap { margin: 4px 0 0; }
+.g-fallback { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; padding: 13px 16px; border-radius: 12px;
+  background: #fff; color: #1f1f1f; border: 1px solid #dadce0; font-size: 15px; font-weight: 600; cursor: pointer; }
+.g-fallback:hover { background: #f8f9fa; border-color: #c6c9cc; }
+.g-fallback .g-logo { width: 20px; height: 20px; position: absolute; left: 18px; }
+.g-btn { display: flex; justify-content: center; }
+.auth-card .auth-or { margin: 18px 0 12px; }

@@ -598,7 +598,7 @@
     const safe = (p) => p.catch(() => null);
     const [kai, cen, are, th] = await Promise.all([safe(load('id=kaisar')), safe(load('id=central')), safe(load('id=arena')), safe(api('/theatre'))]);
     const items = [];
-    (S.cat ? S.cat.movies : []).forEach((m) => items.push({ ico: FILM_I, title: L(m.title), sub: `${s('cinema')} · ${L(m.genre) || ''}`, href: `#/movie/${m.id}`, text: `${L(m.title)} ${m.title.kk || ''} ${m.title.ru || ''} ${L(m.genre) || ''}` }));
+    (S.cat ? S.cat.movies : []).forEach((m) => items.push({ ico: FILM_I, title: L(m.title), sub: `${s('cinema')} · ${L(m.genre) || ''}`, href: `#/movie/${m.id}`, text: `${L(m.title)} ${m.title.kk || ''} ${m.title.ru || ''} ${(m.tmdb && m.tmdb.query) || ''} ${L(m.genre) || ''}` }));
     [kai, cen, are].filter(Boolean).forEach((d) => d.matches.forEach((m) => items.push({
       ico: CAL_I, title: evTitle(m), sub: `${fmtDay(m.date)} · ${m.time} · ${L(d.stadium.name)} · ${cityName(d.stadium.city_id)}`,
       href: `#/stadium/${m.id}`, text: `${m.type === 'concert' ? `${m.title.kk} ${m.title.ru} концерт` : `${m.home} ${m.away}`} ${d.stadium.name.kk} ${d.stadium.name.ru} ${cityName(d.stadium.city_id)} футбол хоккей матч`,
@@ -611,11 +611,17 @@
       text: `${d.stadium.name.kk} ${d.stadium.name.ru} ${d.stadium.city.kk} ${d.stadium.city.ru} стадион арена` }));
     if (th) items.push({ pri: 0, ico: PIN_I, title: L(th.theatre.name), sub: L(th.theatre.address), href: '#/theatre', city: 'kzo', text: `${th.theatre.full.kk} ${th.theatre.full.ru} театр` });
     const norm = (x) => String(x || '').toLowerCase().replace(/ё/g, 'е');
+    // латиница и кириллица (рус/каз) → одна упрощённая латинская форма: «kaisar» найдёт «Қайсар», «dyuna» — «Дюна»
+    const TR = { а: 'a', ә: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'i', і: 'i', к: 'k', қ: 'k', л: 'l', м: 'm', н: 'n', ң: 'n',
+      о: 'o', ө: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ұ: 'u', ү: 'u', ф: 'f', х: 'h', һ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+    const key = (x) => [...norm(x)].map((ch) => TR[ch] ?? ch).join('')
+      .replace(/kh/g, 'h').replace(/q/g, 'k').replace(/[yj]/g, (c) => (c === 'j' ? 'zh' : 'i')).replace(/w/g, 'v').replace(/x/g, 'ks').replace(/c(?!h)/g, 'k')
+      .replace(/[^a-z0-9\s]/g, '').replace(/(.)\1+/g, '$1');
     const box = page.querySelector('#sres'), input = page.querySelector('#sq');
     const render = () => {
       const words = norm(input.value).split(/\s+/).filter(Boolean);
       if (!words.length) { box.innerHTML = `<p class="muted">${s('search_hint')}</p>`; return; }
-      const found = items.filter((it) => { const t = norm(it.text + ' ' + it.title); return words.every((w) => t.includes(w)); }).sort((a, b) => (a.pri ?? 1) - (b.pri ?? 1)).slice(0, 40);
+      const found = items.filter((it) => { const t = norm(it.text + ' ' + it.title), tk = key(t); return words.every((w) => t.includes(w) || (key(w) && tk.includes(key(w)))); }).sort((a, b) => (a.pri ?? 1) - (b.pri ?? 1)).slice(0, 40);
       box.innerHTML = found.length ? found.map((it, i) => `<a class="sres-item" href="${it.href}" data-i="${i}"><span class="sres-ico">${it.ico}</span><span><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span></a>`).join('')
         : `<p class="muted">${s('search_none')}</p>`;
       box.querySelectorAll('[data-i]').forEach((a) => a.addEventListener('click', () => {

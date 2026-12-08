@@ -9,6 +9,8 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
+import urllib.request
 import mimetypes
 import os
 import re
@@ -125,6 +127,7 @@ def init_db() -> None:
     conn = dbconn.connect(DB_PATH)
     conn.executescript(SCHEMA)
     conn.execute("PRAGMA journal_mode = WAL")
+    _add_guest_column(conn)
     store.init(conn)
     extras.init(conn)
     stadium.init(conn)
@@ -136,6 +139,15 @@ def init_db() -> None:
     push.init(conn)
     migrate.run(conn)  # перенос из старой базы (MIGRATE_FROM_URL), если новая пустая
     conn.close()
+
+
+def _add_guest_column(conn) -> None:
+    """users.guest = 1 — аккаунт создан при покупке без регистрации, пароль ещё не задан."""
+    if dbconn.IS_PG:
+        conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS guest INTEGER NOT NULL DEFAULT 0")
+    elif "guest" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:
+        conn.execute("ALTER TABLE users ADD COLUMN guest INTEGER NOT NULL DEFAULT 0")
+    conn.commit()
 
 
 def err(code: str, status: int = 400, **extra):
@@ -181,7 +193,7 @@ def current_user():
     uid = session.get("uid")
     if not uid:
         return None
-    return db().execute("SELECT id, name, email, phone, created_at FROM users WHERE id = ?", (uid,)).fetchone()
+    return db().execute("SELECT id, name, email, phone, created_at, guest FROM users WHERE id = ?", (uid,)).fetchone()
 
 
 def _reset_session() -> None:
@@ -304,14 +316,102 @@ def change_password():
     key = f"pw|{user['id']}"
     if _too_many_fails(key):
         return err("too_many_attempts", 429)
-    if not check_password_hash(row["password_hash"], old):
+    if not user["guest"] and not check_password_hash(row["password_hash"], old):
         _login_fails[key].append(time.time())
         return err("bad_credentials", 401)
     if len(new) < 8 or not re.search(r"[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]", new) or not re.search(r"\d", new):
         return err("weak_password")
     with db():
-        db().execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), user["id"]))
+        db().execute("UPDATE users SET password_hash = ?, guest = 0 WHERE id = ?", (generate_password_hash(new), user["id"]))
     return jsonify(ok=True)
+
+
+# ---------- Вход через Google и покупка без регистрации ----------
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+
+
+@app.get("/api/auth/config")
+def auth_config():
+    """Что доступно для входа: Google показывается, только если задан GOOGLE_CLIENT_ID."""
+    return jsonify(google_client_id=GOOGLE_CLIENT_ID or None)
+
+
+def _login_as(user_id: int):
+    _reset_session()
+    session.permanent = True
+    session["uid"] = user_id
+    return jsonify(user=user_json(current_user()))
+
+
+def _new_user(name: str, email: str, phone: str | None, guest: bool) -> int:
+    """Аккаунт без пароля, известного человеку (случайный хеш): вход через Google или задать пароль в профиле."""
+    cur = db().execute(
+        "INSERT INTO users (name, email, phone, password_hash, created_at, guest) VALUES (?, ?, ?, ?, ?, ?)",
+        (name[:60], email, phone, generate_password_hash(secrets.token_urlsafe(32)), now().isoformat(timespec="seconds"), int(guest)),
+    )
+    db().commit()
+    return cur.lastrowid
+
+
+@app.post("/api/auth/google")
+def auth_google():
+    """Вход/регистрация через Google: проверяем ID-токен у Google, затем находим или создаём пользователя по email."""
+    if not GOOGLE_CLIENT_ID:
+        return err("google_off", 400)
+    cred = str(_body().get("credential", ""))
+    if not cred or len(cred) > 4096:
+        return err("google_failed", 400)
+    try:
+        url = "https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"id_token": cred})
+        with urllib.request.urlopen(url, timeout=8) as r:
+            info = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return err("google_failed", 401)
+    try:
+        ok = (info.get("aud") == GOOGLE_CLIENT_ID
+              and info.get("iss") in ("accounts.google.com", "https://accounts.google.com")
+              and str(info.get("email_verified")).lower() == "true"
+              and int(info.get("exp", 0)) > time.time())
+    except (TypeError, ValueError):
+        ok = False
+    email = str(info.get("email", "")).strip().lower()
+    if not ok or not EMAIL_RE.match(email):
+        return err("google_failed", 401)
+    row = db().execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+    if row:
+        return _login_as(row["id"])
+    name = str(info.get("name") or email.split("@")[0]).strip() or "Google"
+    try:
+        uid = _new_user(name, email, None, guest=False)
+    except dbconn.IntegrityError:
+        uid = db().execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()["id"]
+    return _login_as(uid)
+
+
+@app.post("/api/auth/guest")
+def auth_guest():
+    """Покупка без регистрации: имя, телефон и email. Если email уже есть в базе — нужно войти (чужой аккаунт не открываем)."""
+    key = f"guest|{request.remote_addr}"
+    if _too_many_fails(key):
+        return err("too_many_attempts", 429)
+    d = _body()
+    name = str(d.get("name", "")).strip()
+    email = str(d.get("email", "")).strip().lower()
+    phone = str(d.get("phone", "")).strip()
+    if not 2 <= len(name) <= 60:
+        return err("bad_name")
+    if not EMAIL_RE.match(email) or len(email) > 120:
+        return err("bad_email")
+    if not PHONE_RE.match(phone):
+        return err("bad_phone")
+    if db().execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+        _login_fails[key].append(time.time())  # считаем только попытки с чужими/занятыми email, а не обычные покупки
+        return err("email_taken_login", 409)
+    try:
+        uid = _new_user(name, email, phone, guest=True)
+    except dbconn.IntegrityError:
+        return err("email_taken_login", 409)
+    return _login_as(uid), 201
 
 
 @app.post("/api/logout")

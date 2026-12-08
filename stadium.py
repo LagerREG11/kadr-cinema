@@ -220,7 +220,7 @@ def _demo_concerts(today: date, sid: str) -> list[dict]:
         if w % 2 == 0:  # раз в две недели
             continue
         day = DEMO_EPOCH + timedelta(weeks=w, days=c["weekday"] - 5)
-        if day < today:
+        if day < today or (sid != "arena" and day.month in OFF_SEASON):  # концерт на открытом стадионе зимой не проводят
             continue
         out.append({
             "id": f"{c['prefix']}{day:%Y%m%d}", "stadium": sid, "type": "concert",
@@ -255,9 +255,22 @@ def init(conn):
     conn.executescript(SCHEMA)
 
 
+def _sold_match_ids() -> set:
+    """Матчи, на которые уже есть проданные билеты (вне запроса к базе — пусто)."""
+    try:
+        return {r["match_id"] for r in _d.db().execute("SELECT DISTINCT match_id FROM stadium_tickets")}
+    except Exception:
+        return set()
+
+
+OFF_SEASON = (12, 1, 2)  # Премьер-лига на открытых стадионах зимой не играет (сезон — с марта по ноябрь)
+
+
 def _demo_matches(today: date, sid: str = "kaisar") -> list[dict]:
-    """Демо-расписание: домашние матчи хозяев стадиона по выходным."""
+    """Демо-расписание: домашние матчи хозяев стадиона по выходным (футбол — только в сезон, хоккей — круглый год)."""
     st = STADIUMS[sid]["info"]
+    outdoor = sid != "arena"
+    sold = _sold_match_ids() if outdoor else set()
     teams = st.get("teams") or [t for t in TEAMS if t != st["home"]]
     # расписание от фиксированной субботы: матч не пропадает в свой день, время и соперник не меняются
     out = []
@@ -272,7 +285,8 @@ def _demo_matches(today: date, sid: str = "kaisar") -> list[dict]:
             shift = 1 if sid == "central" else 0  # «Қайрат» — по воскресеньям
             day = sat + timedelta(days=(1 if k % 3 == 2 else 0) if not shift else (0 if k % 3 == 2 else 1))
             hh = (18, 15, 13, 20, 16, 19)[k]  # днём, на закате и вечером
-        if day < today:
+        # зимой на открытом стадионе матчей нет — кроме тех, на которые билеты уже проданы (их нельзя «потерять»)
+        if day < today or (outdoor and day.month in OFF_SEASON and f"{st['prefix']}{day:%Y%m%d}" not in sold):
             continue
         out.append({
             "id": f"{st['prefix']}{day:%Y%m%d}", "stadium": sid,

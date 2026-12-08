@@ -1,12 +1,12 @@
 /* Service worker 3D Ticket: приложение открывается без интернета, билеты доступны офлайн.
    Свои файлы — «сначала сеть» (сразу видны обновления), библиотеки с CDN — «сначала кэш». */
-const VERSION = '3dt-v48';
+const VERSION = '3dt-v53';
 const SHELL = `${VERSION}-shell`;
 const API = '3dt-api';
 const CDN = '3dt-cdn';
 const FILES = [
   '/', '/style.css', '/app.js', '/i18n.js', '/hall3d.js', '/stadium3d.js', '/oval3d.js', '/arena3d.js', '/stadium.js',
-  '/theatre3d.js', '/theatre.js', '/checkin.js', '/admin.js', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png',
+  '/theatre3d.js', '/theatre.js', '/checkin.js', '/admin.js', '/pick3d.js', '/pages.js', '/img/logo-full.png', '/img/logo-mark.png', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png',
   '/img/mall-aray.jpg', '/img/venue-stadium.jpg', '/img/venue-theatre.jpg', '/img/venue-central.jpg', '/img/venue-arena.jpg',
 ];
 // ответы API, которые нужны без интернета: билеты, каталог, площадки

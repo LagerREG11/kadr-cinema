@@ -462,7 +462,7 @@
   function sessRow(s, second) {
     const tag = s.past ? 'div' : 'a';
     return `<${tag} class="srow${s.past ? ' past' : ''}" ${s.past ? '' : `href="#/session/${s.id}"`}>
-      <b class="stime">${s.time}</b><span class="shall">${second}<small class="send">${t('till', { t: endTime(s) })}</small>${occBadge(s)}</span><span class="slang">${langLabel(s.lang)}</span>
+      <b class="stime">${s.time}${nightMark(s)}</b><span class="shall">${second}<small class="send">${t('till', { t: endTime(s) })}</small>${occBadge(s)}</span><span class="slang">${langLabel(s.lang)}</span>
       ${priceCells(s.prices)}<span class="sfrom">${s.past ? t('past') : t('from', { p: money(Math.min(s.prices.adult, s.prices.student)) })}</span>
     </${tag}>`;
   }
@@ -552,7 +552,7 @@
       const shows = (await loadSchedule(day)).filter((s) => s.movie_id === m.id);
       if (day !== S.date || !ok()) return;
       box.innerHTML = shows.length ? shows.map((s) => {
-        const inner = `<b>${s.time} <em class="send">→ ${endTime(s)}</em></b><span>${S.cat.halls[s.hall].name} · ${s.format} · ${langLabel(s.lang)}</span><small>${s.past ? t('past') : t('from', { p: money(Math.min(s.prices.adult, s.prices.student)) })}</small>${occBadge(s)}`;
+        const inner = `<b>${s.time}${nightMark(s)} <em class="send">→ ${endTime(s)}</em></b><span>${S.cat.halls[s.hall].name} · ${s.format} · ${langLabel(s.lang)}</span><small>${s.past ? t('past') : t('from', { p: money(Math.min(s.prices.adult, s.prices.student)) })}</small>${occBadge(s)}`;
         return s.past ? `<div class="sbtn past">${inner}</div>` : `<a class="sbtn" href="#/session/${s.id}">${inner}</a>`;
       }).join('') : `<p class="empty">${t('no_shows')}</p>`;
     };
@@ -560,7 +560,9 @@
   }
 
   // ---------- Страница: выбор мест ----------
-  const showLine = (show) => `${show.city ? placeName(show.city) + ' · ' : ''}${fmtDay(show.date)}, ${show.time} · ${S.cat.halls[show.hall].name} · ${show.format} · ${langLabel(show.lang)}`;
+  const realDay = (show) => (show.starts_at ? String(show.starts_at).slice(0, 10) : show.date);
+  const nightMark = (s) => (s.starts_at && realDay(s) !== s.date ? ` <small class="night-mark">${esc(fmtDay(realDay(s)))}</small>` : '');
+  const showLine = (show) => `${show.city ? placeName(show.city) + ' · ' : ''}${fmtDay(realDay(show))}, ${show.time} · ${S.cat.halls[show.hall].name} · ${show.format} · ${langLabel(show.lang)}`;
   const AISLES = [3, 11];
 
   async function pageSession(page, id) {
@@ -581,7 +583,7 @@
       return show.prices[tp] ?? show.prices.adult;
     };
 
-    const d = parseDay(show.date);
+    const d = parseDay(realDay(show));
     const dateShort = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(2)}`;
     page.className = 'narrow seatpage';
     page.innerHTML = `
@@ -1060,7 +1062,7 @@
         ${b.bonus_used ? `<span>${t('bonus_line')}: −${money(b.bonus_used)}</span>` : ''}
         ${b.gift_used ? `<span>${t('gift_line')}: −${money(b.gift_used)}</span>` : ''}
         ${b.bonus_earned ? `<span class="earn">+${b.bonus_earned} ${t('bonus_word')}</span>` : ''}</div>` : ''}
-      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}${b.show && !b.show.past && !b.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(b.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
+      ${big ? `<div class="t-qr"><div id="qr"></div><p class="muted">${t('show_qr')}</p>${b.card_last4 ? `<p class="muted small">${t('paid_with', { b: esc(b.card_brand), l: esc(b.card_last4) })}</p>` : ''}${b.show && !b.show.past && !b.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(b.code)}">${t('transfer_btn')}</button>${canRefund(b.show && b.show.starts_at) ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-exchange="${esc(b.code)}">${RF('exchange')}</button><button type="button" class="btn btn-ghost-b btn-sm t-print t-refund" data-refund="${esc(b.code)}">${RF('refund')}</button>` : ''}` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}
     </div>`;
   }
 
@@ -1102,7 +1104,7 @@
       <ul class="t-seats">${seats}</ul>
       ${x.gate && L(x.gate) ? `<p class="t-gate"><svg class="ico" viewBox="0 0 24 24"><path d="M6 21V4h10v17M3 21h18"/><circle cx="13" cy="12.5" r=".9"/></svg>${esc(L(x.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(x.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(x.total)}</b></div></div>
-      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) && !x.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
+      <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) && !x.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">${t('transfer_btn')}</button>${canRefund((x.match || x.show) && (x.match || x.show).starts_at) ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-exchange="${esc(x.code)}">${RF('exchange')}</button><button type="button" class="btn btn-ghost-b btn-sm t-print t-refund" data-refund="${esc(x.code)}">${RF('refund')}</button>` : ''}` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
     </div>`;
   }
 
@@ -1127,7 +1129,9 @@
     ];
     const block = (title, list) => (list.length ? `<h3 class="sec">${title}</h3><div class="tlist">${list.map((x) => x.html).join('')}</div>` : '');
     const pushCard = ('PushManager' in window && 'serviceWorker' in navigator) ? `<div class="push-card" id="pushCard"><span>${t('push_text')}</span><button class="btn btn-green btn-sm" id="pushOn">${t('push_on')}</button></div>` : '';
-    page.innerHTML = `<h1>${t('my_tickets')}</h1>` + (items.length ? pushCard : '') + (items.length ? block(t('upcoming'), items.filter((x) => x.up)) + block(t('past_tickets'), items.filter((x) => !x.up))
+    // гость (купил без регистрации): без пароля после выхода он не сможет вернуться к билетам
+    const guestCard = S.user.guest ? `<div class="push-card guest-warn"><span>${S.lang === 'kk' ? 'Сіз тіркелмей сатып алдыңыз. Билеттерге кейін кіру үшін құпиясөз қойыңыз.' : 'Вы купили без регистрации. Задайте пароль, чтобы потом снова открыть билеты.'}</span><a class="btn btn-green btn-sm" href="#/profile">${S.lang === 'kk' ? 'Құпиясөз қою' : 'Задать пароль'}</a></div>` : '';
+    page.innerHTML = `<h1>${t('my_tickets')}</h1>` + guestCard + (items.length ? pushCard : '') + (items.length ? block(t('upcoming'), items.filter((x) => x.up)) + block(t('past_tickets'), items.filter((x) => !x.up))
       : `<div class="card center"><p>${t('no_tickets')}</p><a class="btn btn-green" href="#/">${t('to_afisha')}</a></div>`);
     if (window.QRCode) page.querySelectorAll('[data-qr]').forEach((el) => new QRCode(el, { text: el.dataset.qr, width: 120, height: 120 }));
     setupPush(page);
@@ -1166,14 +1170,52 @@
     return ({ checkout: '#/checkout', tickets: '#/tickets', admin: '#/admin', profile: '#/profile', gift: '#/gift' })[n] || '#/';
   };
 
+  // тексты для входа через Google и покупки без регистрации
+  const AUTH_TX = {
+    kk: { or: 'немесе', g_login: 'Google арқылы кіру', g_reg: 'Google арқылы тіркелу', g_off: 'Google арқылы кіру сайтта әлі қосылмаған. Әзірге email арқылы кіріңіз.', guest_title: 'Тіркелмей сатып алу', guest_sub: 'Аты, телефон және email жеткілікті. Билет «Менің билеттерім» бөліміне түседі, құпиясөзді кейін профильде қоясыз.',
+      guest_go: 'Жалғастыру', guest_terms: 'Жалғастыру арқылы жария оферта мен құпиялылық саясатымен келісесіз.' },
+    ru: { or: 'или', g_login: 'Войти через Google', g_reg: 'Зарегистрироваться через Google', g_off: 'Вход через Google на сайте ещё не подключён. Пока войдите по email.', guest_title: 'Купить без регистрации', guest_sub: 'Достаточно имени, телефона и email. Билет появится в «Моих билетах», пароль можно задать позже в профиле.',
+      guest_go: 'Продолжить', guest_terms: 'Продолжая, вы соглашаетесь с публичной офертой и политикой конфиденциальности.' },
+  };
+  const A = (k) => (AUTH_TX[S.lang] || AUTH_TX.ru)[k];
+  let authCfg = null;
+  // кнопка Google: показывается, только если на сервере задан GOOGLE_CLIENT_ID
+  async function mountGoogle(form, q) {
+    try { authCfg = authCfg || await api('/auth/config'); } catch { return; }
+    const cid = authCfg && authCfg.google_client_id;
+    const box = $('#gBtn', form), fb = $('.g-fallback', form);
+    if (!box) return;
+    if (!cid) { fb.addEventListener('click', () => { $('.form-err', form).textContent = A('g_off'); }); return; }
+    if (!window.google || !window.google.accounts) {
+      await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }).catch(() => null);
+    }
+    if (!window.google || !window.google.accounts || !document.body.contains(box)) return;
+    window.google.accounts.id.initialize({
+      client_id: cid,
+      callback: async (resp) => {
+        try {
+          const { user } = await api('/auth/google', { method: 'POST', body: { credential: resp.credential } });
+          S.user = user; toast(t('welcome', { n: user.name.split(' ')[0] }));
+          await loadLists(); location.hash = nextHash(q); checkNotifications();
+        } catch (err) { $('.form-err', form).textContent = errMsg(err); }
+      },
+    });
+    window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: $('#gBtn', form).closest('form').querySelector('[name="name"]') ? 'signup_with' : 'signin_with', shape: 'rectangular', width: Math.min(400, box.parentElement.clientWidth || 320), logo_alignment: 'left', locale: S.lang === 'kk' ? 'kk' : 'ru' });
+    box.hidden = false; fb.hidden = true;
+  }
+
   function authForm(page, q, kind) {
     page.className = 'auth';
     const reg = kind === 'register';
+    // покупка без регистрации — только когда человек пришёл со страницы покупки
+    const buying = /^(checkout|#\/(stadium|theatre)\/)/.test(q.get('next') || '');
     const keep = q.get('next') ? `?next=${encodeURIComponent(q.get('next'))}` : '';
     page.innerHTML = `
       <form class="card auth-card" novalidate>
-        <span class="logo-mark big">3D</span>
+        <img class="auth-logo" src="/img/logo-mark.png" alt="3D Ticket" width="78" height="46">
         <h1>${t(reg ? 'register_title' : 'login_title')}</h1>
+        <div class="g-wrap"><button type="button" class="g-fallback"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>${A(reg ? 'g_reg' : 'g_login')}</span></button><div class="g-btn" id="gBtn" hidden></div></div>
+        <div class="auth-or"><span>${A('or')}</span></div>
         ${reg ? `<label class="field"><span>${t('name')}</span><input name="name" autocomplete="name" required maxlength="60"></label>` : ''}
         <label class="field"><span>${t('email')}</span><input name="email" type="email" autocomplete="email" required></label>
         ${reg ? `<label class="field"><span>${t('phone')}</span><input name="phone" type="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></label>` : ''}
@@ -1190,7 +1232,15 @@
         <p class="form-err" role="alert"></p>
         <button class="btn btn-green btn-block" type="submit">${t(reg ? 'register' : 'login')}</button>
         <p class="switch">${t(reg ? 'have_account' : 'no_account')} <a href="#/${reg ? 'login' : 'register'}${keep}">${t(reg ? 'login' : 'register')}</a></p>
-      </form>`;
+      </form>
+      ${buying ? `<form class="card auth-card guest-card" id="guestForm" novalidate>
+        <h2>${A('guest_title')}</h2><p class="muted small">${A('guest_sub')}</p>
+        <label class="field"><span>${t('name')}</span><input name="name" autocomplete="name" required maxlength="60"></label>
+        <label class="field"><span>${S.lang === 'kk' ? 'Телефон' : 'Телефон'}</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __"></label>
+        <label class="field"><span>${t('email')}</span><input name="email" type="email" autocomplete="email" required></label>
+        <p class="form-err" role="alert"></p>
+        <button class="btn btn-ghost-b btn-block" type="submit">${A('guest_go')}</button>
+        <p class="muted small">${A('guest_terms')}</p></form>` : ''}`;
     const form = $('form', page);
     const eye = $('.pw-eye', form), pw = form.elements.password;
     eye.addEventListener('click', () => {
@@ -1217,6 +1267,19 @@
         btn.disabled = false;
       }
     });
+    mountGoogle(form, q);
+    const gf = $('#guestForm', page);
+    if (gf) gf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('button[type="submit"]', gf);
+      btn.disabled = true;
+      try {
+        const { user } = await api('/auth/guest', { method: 'POST', body: Object.fromEntries(new FormData(gf)) });
+        S.user = user;
+        await loadLists();
+        location.hash = nextHash(q);
+      } catch (err) { $('.form-err', gf).textContent = errMsg(err); btn.disabled = false; }
+    });
     $('input', form).focus();
   }
 
@@ -1240,17 +1303,19 @@
       <section class="card list-card bonus-card" id="bonusCard"><div class="skeleton small"></div></section>
       ${listBlock('favorites', t('favorites'), t('no_favorites'))}
       ${listBlock('reminders', t('reminders'), t('no_reminders'))}
-      <details class="card pw-card"><summary>${R('Құпиясөзді өзгерту', 'Сменить пароль')}</summary>
+      <details class="card pw-card"${u.guest ? ' open' : ''}><summary>${u.guest ? R('Аккаунтқа құпиясөз қою', 'Задать пароль для аккаунта') : R('Құпиясөзді өзгерту', 'Сменить пароль')}</summary>
         <form id="pwForm" class="aform" novalidate>
-          <label class="field"><span>${R('Қазіргі құпиясөз', 'Текущий пароль')}</span><input name="old" type="password" autocomplete="current-password" required></label>
+          ${u.guest ? `<p class="muted small">${R('Сіз тіркелмей сатып алдыңыз. Кейін кіру үшін құпиясөз қойыңыз немесе Google арқылы кіріңіз.', 'Вы купили без регистрации. Задайте пароль, чтобы потом входить в аккаунт, или входите через Google.')}</p>`
+            : `<label class="field"><span>${R('Қазіргі құпиясөз', 'Текущий пароль')}</span><input name="old" type="password" autocomplete="current-password" required></label>`}
           <label class="field"><span>${R('Жаңа құпиясөз (кемінде 8 таңба, әріп және сан)', 'Новый пароль (минимум 8 символов, буквы и цифры)')}</span><input name="new" type="password" autocomplete="new-password" required></label>
           <p class="form-err" role="alert"></p><button class="btn btn-green" type="submit">${R('Сақтау', 'Сохранить')}</button></form></details>`;
     $('#pwForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target;
       try {
-        await api('/password', { method: 'POST', body: { old: f.old.value, new: f.new.value } });
-        f.reset(); f.querySelector('.form-err').textContent = ''; toast(R('Құпиясөз өзгертілді', 'Пароль изменён'));
+        await api('/password', { method: 'POST', body: { old: f.old ? f.old.value : '', new: f.new.value } });
+        f.reset(); f.querySelector('.form-err').textContent = ''; toast(R('Құпиясөз сақталды', 'Пароль сохранён'));
+        if (S.user.guest) { S.user.guest = 0; pageProfile(page); }
       } catch (err) { f.querySelector('.form-err').textContent = errMsg(err); }
     });
     loadBonusCard();
@@ -1446,6 +1511,7 @@
     [/^\/profile$/, pageProfile],
     [/^\/gift$/, pageGift],
     [/^\/gift\/((?:KADR|3DTK)-[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/, pageGiftView],
+    [/^\/(about|contacts|offer|refunds|privacy)$/, (p, slug) => window.InfoPage(p, slug)],
     [/^\/admin$/, (p, q) => {
       if (!S.user) { location.hash = '#/login?next=admin'; return; }
       if (!(S.user.is_admin || S.user.is_venue_admin) || !window.AdminPage) return notFound(p, t('err_forbidden'));
@@ -1467,6 +1533,7 @@
     const [path, qs] = raw.split('?');
     const q = new URLSearchParams(qs || '');
     const page = $('#page');
+    if (window.renderFooter) window.renderFooter(); // подвал — на языке сайта
     const hit = routes.find(([re]) => re.test(path));
     // сайт открыт долго (например, через полночь) — обновить список дней
     if (Date.now() - catLoadedAt > 20 * 60 * 1000) {
@@ -1561,7 +1628,7 @@
     const box = document.createElement('div');
     box.className = 'modal';
     box.setAttribute('role', 'dialog');
-    box.innerHTML = `<form class="card city-card" novalidate><div class="city-head"><h2>↗ ${t('transfer_title')}</h2><button type="button" class="icon-btn modal-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    box.innerHTML = `<form class="card city-card" novalidate><div class="city-head"><h2>${t('transfer_title')}</h2><button type="button" class="icon-btn modal-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="muted small">${t('transfer_hint', { c: esc(code) })}</p>
       <label class="field"><span>${t('transfer_email')}</span><input name="email" type="email" autocomplete="off" required></label>
       <p class="form-err" role="alert"></p><button class="btn btn-green btn-block" type="submit">${t('transfer_go')}</button></form>`;
@@ -1577,6 +1644,44 @@
     });
     document.body.append(box);
     box.querySelector('input').focus();
+  });
+  // ---------- возврат и обмен билета ----------
+  const REF_TX = {
+    kk: { refund: 'Қайтару', exchange: 'Ауыстыру', refund_title: 'Билетті қайтару', exchange_title: 'Басқа орынға ауыстыру',
+      refund_hint: 'Билет жойылады, орындар басқаларға ашылады. Ақша төлеген картаңызға 3–10 жұмыс күнінде түседі. Іс-шараға 2 сағаттан аз қалса, қайтаруға болмайды.',
+      exchange_hint: 'Ағымдағы билет қайтарылады, содан кейін сол іс-шараға жаңа орын таңдайсыз. Орындар бос болса, бұрынғы орныңызды қайта ала аласыз.',
+      refund_go: 'Иә, қайтару', exchange_go: 'Қайтарып, жаңа орын таңдау', refund_done: 'Билет қайтарылды: {s} картаңызға түседі', exchange_done: 'Билет қайтарылды — жаңа орын таңдаңыз' },
+    ru: { refund: 'Вернуть', exchange: 'Обменять', refund_title: 'Вернуть билет', exchange_title: 'Обменять на другое место',
+      refund_hint: 'Билет будет удалён, места освободятся. Деньги вернутся на карту за 3–10 рабочих дней. Если до начала меньше 2 часов, вернуть нельзя.',
+      exchange_hint: 'Текущий билет вернётся, затем вы выберете новое место на то же мероприятие. Если место ещё свободно, можно взять прежнее.',
+      refund_go: 'Да, вернуть', exchange_go: 'Вернуть и выбрать место', refund_done: 'Билет возвращён: {s} вернутся на карту', exchange_done: 'Билет возвращён — выберите новое место' },
+  };
+  const canRefund = (startsAt) => !!startsAt && new Date(String(startsAt).replace(' ', 'T')).getTime() - Date.now() > 2 * 3600e3;
+  const RF = (k, v = {}) => String((REF_TX[S.lang] || REF_TX.ru)[k]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  document.addEventListener('click', (e) => {
+    const rb = e.target.closest('[data-refund], [data-exchange]');
+    if (!rb) return;
+    const exchange = rb.hasAttribute('data-exchange');
+    const code = rb.dataset.refund || rb.dataset.exchange;
+    const box = document.createElement('div');
+    box.className = 'modal';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="card city-card"><div class="city-head"><h2>${RF(exchange ? 'exchange_title' : 'refund_title')}</h2><button type="button" class="icon-btn modal-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="muted small">${RF(exchange ? 'exchange_hint' : 'refund_hint')}</p><p class="form-err" role="alert"></p>
+      <button class="btn btn-green btn-block" type="button" data-go>${RF(exchange ? 'exchange_go' : 'refund_go')}</button></div>`;
+    const close = () => box.remove();
+    box.addEventListener('click', (ev) => { if (ev.target === box || ev.target.closest('.modal-x')) close(); });
+    box.querySelector('[data-go]').addEventListener('click', async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const r = await api('/tickets/refund', { method: 'POST', body: { code, exchange } });
+        close();
+        toast(exchange ? RF('exchange_done') : RF('refund_done', { s: money(r.amount) }));
+        if (exchange && r.href) location.hash = r.href;
+        else if (location.hash.startsWith('#/ticket/')) location.hash = '#/tickets'; else route();
+      } catch (err) { box.querySelector('.form-err').textContent = errMsg(err); ev.target.disabled = false; }
+    });
+    document.body.append(box);
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-print]');
