@@ -185,8 +185,8 @@
     const rOpts = (sel) => ['admin', 'controller'].map((r) => `<option value="${r}" ${r === sel ? 'selected' : ''}>${a('r_' + r)}</option>`).join('');
     const login = `${location.origin}/#/login`;
     body.innerHTML = `
-      <section class="card"><h3>👥 ${a('tm_title')}</h3><p class="muted small">${a('tm_how')}</p></section>
-      ${lastPass ? `<section class="card tm-pass" role="status"><b>🔑 ${a('tm_pass_title')}</b>
+      <section class="card"><h3>${a('tm_title')}</h3><p class="muted small">${a('tm_how')}</p></section>
+      ${lastPass ? `<section class="card tm-pass" role="status"><b>${a('tm_pass_title')}</b>
         <p>${a('tm_login')}: <code>${esc(lastPass.email)}</code></p>
         <p>${a('tm_password')}: <code class="tm-pw">${esc(lastPass.password)}</code> <button class="btn btn-ghost-b btn-sm" id="tmCopy">${a('tm_copy')}</button></p>
         <p class="muted small">${a('tm_pass_note', { u: esc(login) })}</p></section>` : ''}
@@ -272,7 +272,7 @@
     body.innerHTML = `
       <section class="card"><h3>${a('st_title')}</h3><p class="muted small">${a('st_how')}</p>
         ${staff.length ? `<div class="tscroll"><table class="atable"><thead><tr><th>Email</th><th>${a('st_status')}</th><th>${a('st_added')}</th><th></th></tr></thead><tbody>
-        ${staff.map((x) => `<tr><td>${esc(x.email)}</td><td>${x.registered ? `✅ ${a('st_ready')}${x.name ? ' · ' + esc(x.name) : ''}` : `⏳ ${a('st_wait')}`}</td><td>${fmtDay(x.added_at.slice(0, 10))}</td>
+        ${staff.map((x) => `<tr><td>${esc(x.email)}</td><td>${x.registered ? `${a('st_ready')}${x.name ? ' · ' + esc(x.name) : ''}` : `${a('st_wait')}`}</td><td>${fmtDay(x.added_at.slice(0, 10))}</td>
           <td><button class="btn btn-ghost-b btn-sm" data-rm="${esc(x.email)}">${a('v_delete')}</button></td></tr>`).join('')}
         </tbody></table></div>` : `<p class="empty">${a('st_none')}</p>`}
       </section>

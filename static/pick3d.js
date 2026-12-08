@@ -12,13 +12,13 @@
     kk: { demo: 'ДЕМО', title: 'Орынды 3D-де таңдаңыз', h_over: 'Секторды таңдаңыз', h_sec: 'Орынды басыңыз', h_sec_more: 'Тағы орын белгілеңіз (6-ға дейін)', change: 'Орынды ауыстыру', add_more: '+ Тағы орын қосу', to_goal: 'жақын қақпаға', stands: { W: 'Батыс трибуна', E: 'Шығыс трибуна', N: 'Солтүстік трибуна', S: 'Оңтүстік трибуна' }, h_seat: 'Айналаға қараңыз · тінтуірмен сүйреңіз', h_over_t: 'Бағаны не секторды таңдаңыз', h_seat_t: 'Айналаға қараңыз · саусақпен сүйреңіз',
       back: 'Артқа', free: 'бос: {n}', row: '{r}-қатар', seat: '{s}-орын', sector: 'Сектор', buy: 'Сатып алу', to_pitch: 'алаң ортасына', height: 'биіктігі', angle: 'көру бұрышы',
       kinds: { vip: 'VIP', center: 'Орталық', side: 'Бүйір', east: 'Шығыс', end: 'Қақпа арты', away: 'Қонақтар' }, taken: 'Бұл орын бос емес', loading: '3D стадион жүктелуде…',
-      picked: 'Таңдалды: {n} орын', view: '👁 Орыннан көрініс', max6: 'Бір рет 6 орынға дейін', ai_ph: '✨ ЖИ-ге жазыңыз: «2 адам, 10 мыңға дейін»', ai_go: 'Табу', quick: '⚡ Жылдам сатып алу', quick_sub: '3D-сіз: санат пен орын санын таңдаңыз — үздік бос орындарды өзіміз табамыз', q_count: 'Орын саны', q_find: 'Орын табу', q_none: 'Бұл санатта қатарынан бос орын жоқ', q_view: '👁 3D-де көру', q_close: 'Жабу', collapse: 'Жасыру / ашу',
-      ai_wait: 'ЖИ ойлануда…', ai_said: 'ЖИ түсінгені', ai_rules: 'Кілт сөздер бойынша', ai_none: 'Сұранысқа сай бос орын табылмады', seats_n: '{n} орын' },
+      picked: 'Таңдалды: {n} орын', view: 'Орыннан көрініс', max6: 'Бір рет 6 орынға дейін', ai_ph: 'Мысалы: 2 адам, 10 мыңға дейін', ai_go: 'Табу', quick: 'Жылдам сатып алу', quick_sub: '3D-сіз: санат пен орын санын таңдаңыз — үздік бос орындарды өзіміз табамыз', q_count: 'Орын саны', q_find: 'Орын табу', q_none: 'Бұл санатта қатарынан бос орын жоқ', q_view: '3D-де көру', q_close: 'Жабу', collapse: 'Жасыру / ашу',
+      ai_wait: 'Іздеп жатырмыз…', ai_said: 'Түсінгеніміз', ai_rules: 'Кілт сөздер бойынша', ai_none: 'Сұранысқа сай бос орын табылмады', seats_n: '{n} орын' },
     ru: { demo: 'ДЕМО', title: 'Выберите место в 3D', h_over: 'Выберите сектор', h_sec: 'Нажмите на место', h_sec_more: 'Отметьте ещё места (до 6)', change: 'Сменить место', add_more: '+ Добавить место', to_goal: 'до ближних ворот', stands: { W: 'Западная трибуна', E: 'Восточная трибуна', N: 'Северная трибуна', S: 'Южная трибуна' }, h_seat: 'Осмотритесь · тяните мышью', h_over_t: 'Выберите цену или сектор', h_seat_t: 'Осмотритесь · тяните пальцем',
       back: 'Назад', free: 'свободно: {n}', row: 'ряд {r}', seat: 'место {s}', sector: 'Сектор', buy: 'Купить', to_pitch: 'до центра поля', height: 'высота', angle: 'угол обзора',
       kinds: { vip: 'VIP', center: 'Центральная', side: 'Боковая', east: 'Восток', end: 'За воротами', away: 'Гостевой' }, taken: 'Это место занято', loading: 'Загружаем 3D-стадион…',
-      picked: 'Выбрано: {n} мест', view: '👁 Вид с места', max6: 'За раз — до 6 мест', ai_ph: '✨ Спросите ИИ: «2 места до 10 тысяч»', ai_go: 'Найти', quick: '⚡ Быстрая покупка', quick_sub: 'Без 3D: выберите категорию и число мест — лучшие свободные места подберём сами', q_count: 'Сколько мест', q_find: 'Подобрать места', q_none: 'В этой категории нет свободных мест подряд', q_view: '👁 Посмотреть в 3D', q_close: 'Закрыть', collapse: 'Свернуть / развернуть',
-      ai_wait: 'ИИ думает…', ai_said: 'ИИ понял так', ai_rules: 'По ключевым словам', ai_none: 'Свободных мест под запрос нет', seats_n: '{n} мест' },
+      picked: 'Выбрано: {n} мест', view: 'Вид с места', max6: 'За раз — до 6 мест', ai_ph: 'Например: 2 места до 10 тысяч', ai_go: 'Найти', quick: 'Быстрая покупка', quick_sub: 'Без 3D: выберите категорию и число мест — лучшие свободные места подберём сами', q_count: 'Сколько мест', q_find: 'Подобрать места', q_none: 'В этой категории нет свободных мест подряд', q_view: 'Посмотреть в 3D', q_close: 'Закрыть', collapse: 'Свернуть / развернуть',
+      ai_wait: 'Ищем…', ai_said: 'Поняли так', ai_rules: 'По ключевым словам', ai_none: 'Свободных мест под запрос нет', seats_n: '{n} мест' },
   };
   const s = (k, v = {}) => String((TX[K().S.lang] || TX.ru)[k] ?? TX.ru[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   const kindName = (k) => ((TX[K().S.lang] || TX.ru).kinds[k] || k);
@@ -59,7 +59,7 @@
     page.innerHTML = `<div class="p3"><canvas></canvas>
       <div class="p3-top"><button class="p3-back icon-btn" aria-label="${s('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="p3-crumb"><b class="p3-sub"></b></div></div>
-      <form class="p3-ai mini" novalidate><button class="p3-ai-toggle" type="button" aria-label="ЖИ">✨</button><input name="q" maxlength="300" autocomplete="off" placeholder="${esc(s('ai_ph'))}"><button class="btn btn-green btn-sm" type="submit">${s('ai_go')}</button>
+      <form class="p3-ai mini" novalidate><button class="p3-ai-toggle" type="button" aria-label="${esc(s('ai_go'))}"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input name="q" maxlength="300" autocomplete="off" placeholder="${esc(s('ai_ph'))}"><button class="btn btn-green btn-sm" type="submit">${s('ai_go')}</button>
         <div class="p3-ai-out" hidden></div></form>
       <div class="p3-zoom"><button class="icon-btn" data-z="-1" aria-label="+">+</button><button class="icon-btn" data-z="1" aria-label="−">−</button></div>
       <div class="p3-pill" hidden></div>
@@ -264,7 +264,7 @@
       if (off) { bar.hidden = true; return; }
       bar.hidden = false;
       bar.innerHTML = `<b class="p3-bar-l">${esc(curSec.id)} · ${esc(picks.map((id) => id.replace('-', '/')).join(', '))}</b>
-        <div class="p3-bar-r"><button class="icon-btn p3-view" aria-label="${esc(s('view'))}" title="${esc(s('view'))}">👁</button><button class="btn btn-green p3-buy">${s('buy')} · ${money(curSec.price * picks.length)}</button></div>`;
+        <div class="p3-bar-r"><button class="icon-btn p3-view" aria-label="${esc(s('view'))}" title="${esc(s('view'))}"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="btn btn-green p3-buy">${s('buy')} · ${money(curSec.price * picks.length)}</button></div>`;
       bar.querySelector('.p3-view').addEventListener('click', () => { const [r, k] = picks[picks.length - 1].split('-').map(Number); toSeat(r, k); });
       bar.querySelector('.p3-buy').addEventListener('click', goBuy);
     }
@@ -386,7 +386,7 @@
         const said = r.source === 'ai' && r.prefs.summary ? `<b>${s('ai_said')}:</b> «${esc(r.prefs.summary)}»` : `<span class="muted">${s('ai_rules')}</span>`;
         if (!r.result) { aiOut.innerHTML = `${said}<br>${s('ai_none')}`; return; }
         const sec = sectors.find((x) => x.id === r.result.sector);
-        aiOut.innerHTML = `${said}<br>✅ ${esc(s('sector'))} ${esc(sec.id)} · ${esc(r.result.seats.map((x) => x.replace('-', '/')).join(', '))} · ${money(r.result.total)}`;
+        aiOut.innerHTML = `${said}<br>${esc(s('sector'))} ${esc(sec.id)} · ${esc(r.result.seats.map((x) => x.replace('-', '/')).join(', '))} · ${money(r.result.total)}`;
         await toSector(sec);
         r.result.seats.filter((id) => !taken.has(id)).forEach((id) => { if (!isPicked(id)) { picks.push(id); refreshSeat(sec, id); } });
         renderBar();

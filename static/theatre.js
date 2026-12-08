@@ -27,7 +27,7 @@
   const ZONE_TX = { front: 'front', parter: 'parter_z', amfi: 'amfi_z', amfi_back: 'amfi_back' };
   let data = null;
   const load = async () => (data = data || await K().api('/theatre'));
-  const poster = (play, L) => `<div class="th-poster" style="--h:${play.hue}"><span>🎭</span><b>${K().esc(L(play.title))}</b><small>${K().esc(L(play.author))}</small></div>`;
+  const poster = (play, L) => `<div class="th-poster" style="--h:${play.hue}"><b>${K().esc(L(play.title))}</b><small>${K().esc(L(play.author))}</small></div>`;
   window.TheatreTX = s;
 
   // ---------- Афиша ----------
@@ -38,7 +38,7 @@
     const minP = Math.min(...d.rows.map((r) => r.price));
     page.innerHTML = `
       <a class="back" href="#/">‹ 3D Ticket</a>
-      <section class="th-hero"><div><h1>🎭 ${esc(L(d.theatre.name))}</h1><p>${esc(L(d.theatre.full))}</p>
+      <section class="th-hero"><div><h1>${esc(L(d.theatre.name))}</h1><p>${esc(L(d.theatre.full))}</p>
         <p class="muted small">${esc(L(d.theatre.address))} · ${s('facts', { n: d.total })}</p></div></section>
       <h3>${s('shows')}</h3><p class="small muted">${s('demo')}</p>
       <div class="th-shows">${d.shows.map((x) => `<a class="th-show" href="#/theatre/${x.id}">${poster(x.play, L)}
@@ -80,7 +80,7 @@
           <p><b>${fmtDay(show.date)} · ${show.time}</b> · ${s('min', { n: show.play.minutes })}</p>
           <p class="small muted">${esc(L(d.theatre.address))}</p></div></section>
 ${window.aiBoxHtml ? window.aiBoxHtml(sid) : ''}
-<div class="best-panel"><span>👥 ${s('best_for')}</span>${[1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
+<div class="best-panel"><span>${s('best_for')}</span>${[1, 2, 3, 4, 5, 6].map((n) => `<button class="chip${bestN === n ? ' on' : ''}" data-bn="${n}">${n}</button>`).join('')}
           <select class="best-mode" aria-label="${s('best_mode')}"><option value="best" ${bestMode === 'best' ? 'selected' : ''}>${s('best_view')}</option><option value="cheap" ${bestMode === 'cheap' ? 'selected' : ''}>${s('best_cheap')}</option></select>
           <button class="btn btn-green btn-sm" data-best>${s('best_find')}</button></div>
         <ol class="th-steps">${[1, 2, 3].map((n) => `<li class="${step === n ? 'on' : step > n ? 'ok' : ''}"><span>${n}</span>${s('step' + n)}</li>`).join('')}</ol>
@@ -229,9 +229,9 @@ ${window.aiBoxHtml ? window.aiBoxHtml(sid) : ''}
   function ticketHtml(ticket, big) {
     const { esc, money, L, fmtDay } = K();
     return `<div class="ticket${big ? ' big' : ''}">${big ? `<div class="success"><span class="check">✓</span><h2>${s('done')}</h2></div>` : ''}
-      <p><b>🎭 ${esc(L(ticket.show.play.title))}</b><br><span class="muted">${fmtDay(ticket.show.date)} · ${ticket.show.time} · ${esc(L(data ? data.theatre.name : ticket.show.play.author))}</span></p>
+      <p><b>${esc(L(ticket.show.play.title))}</b><br><span class="muted">${fmtDay(ticket.show.date)} · ${ticket.show.time} · ${esc(L(data ? data.theatre.name : ticket.show.play.author))}</span></p>
       <p>${ticket.seats.map((p) => `${s('row')} ${p.split('-')[0]}, ${s('seat')} ${p.split('-')[1]}`).join('; ')}</p>
-      ${ticket.gate && L(ticket.gate) ? `<p class="t-gate">🚪 ${esc(L(ticket.gate))}</p>` : ''}
+      ${ticket.gate && L(ticket.gate) ? `<p class="t-gate"><svg class="ico" viewBox="0 0 24 24"><path d="M6 21V4h10v17M3 21h18"/><circle cx="13" cy="12.5" r=".9"/></svg>${esc(L(ticket.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${K().t('booking_code')}</small><b class="code">${ticket.code}</b></div><div class="t-sum"><b>${money(ticket.total)}</b></div></div>
       ${big ? `<div class="t-qr"><div></div><button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>` : ''}</div>`;
   }

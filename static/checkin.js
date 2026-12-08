@@ -19,7 +19,7 @@
     },
   };
   const s = (k, v = {}) => ((TX[K().S.lang] || TX.ru)[k] || TX.ru[k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
-  const ICON = { ok: '✅', used: '⛔', wrong_day: '📅', invalid: '❌', other_venue: '🚫' };
+  const ICON = { ok: '✓', used: '✕', wrong_day: '!', invalid: '✕', other_venue: '✕' };
   let stream = null, timer = 0;
 
   const loadJsQR = () => new Promise((res, rej) => {
@@ -47,16 +47,16 @@
     if (!S.user) { page.innerHTML = `<h1>${s('title')}</h1><div class="card center"><a class="btn btn-green" href="#/login">${s('login')}</a></div>`; return; }
     if (!S.user.is_staff) { page.innerHTML = `<h1>${s('title')}</h1><p class="empty">${s('forbidden')}</p>`; return; }
     page.innerHTML = `
-      <h1>🎫 ${s('title')}</h1>
+      <h1>${s('title')}</h1>
       <p class="ck-venue" id="ckVenue"></p>
       <p class="muted small" id="ckToday"></p>
       <div class="ck-cam"><video id="ckVideo" playsinline muted></video><div class="ck-frame"></div><p class="ck-hint">${s('hint')}</p></div>
-      <div class="ck-btns"><button class="btn btn-green" id="ckStart">📷 ${s('start')}</button><button class="btn btn-ghost-b" id="ckStop" hidden>${s('stop')}</button></div>
+      <div class="ck-btns"><button class="btn btn-green" id="ckStart">${s('start')}</button><button class="btn btn-ghost-b" id="ckStop" hidden>${s('stop')}</button></div>
       <div id="ckResult" class="ck-result" hidden></div>
       <form class="card aform" id="ckForm" novalidate><label class="field"><span>${s('manual')}</span><input name="code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="HC70FC0"></label>
         <button class="btn btn-ghost-b" type="submit">${s('check')}</button></form>`;
     const video = page.querySelector('#ckVideo'), box = page.querySelector('#ckResult');
-    const refreshToday = async () => { try { const r = await api('/checkin/stats'); page.querySelector('#ckToday').textContent = s('today', { n: r.today }); if (r.venue_name) page.querySelector('#ckVenue').textContent = '📍 ' + s('venue', { v: L(r.venue_name) }); } catch (e) { /* ignore */ } };
+    const refreshToday = async () => { try { const r = await api('/checkin/stats'); page.querySelector('#ckToday').textContent = s('today', { n: r.today }); if (r.venue_name) page.querySelector('#ckVenue').textContent = s('venue', { v: L(r.venue_name) }); } catch (e) { /* ignore */ } };
     let last = '', lastAt = 0, busy = false;
     const show = (r) => {
       const t = r.ticket;
@@ -64,7 +64,7 @@
       box.innerHTML = `<div class="ck-big">${ICON[r.status]} ${s(r.status)}</div>
         ${t ? `<b>${esc(L(t.title))}</b><p>${fmtDay(t.date)} · ${t.time} · ${esc(L(t.place) || '')}</p>
           <p>${t.sector ? `${esc(t.sector)} · ` : ''}${s('seats')}: ${t.seats.map((x) => esc(x.replace('-', '/'))).join(', ')} · ${s('people', { n: t.seats.length })}</p>
-          ${t.gate ? `<p class="t-gate">🚪 ${esc(L(t.gate))}</p>` : ''}
+          ${t.gate ? `<p class="t-gate"><svg class="ico" viewBox="0 0 24 24"><path d="M6 21V4h10v17M3 21h18"/><circle cx="13" cy="12.5" r=".9"/></svg>${esc(L(t.gate))}</p>` : ''}
           ${r.status === 'used' ? `<p>${s('used_at', { t: esc((r.checked_at || '').replace('T', ' ').slice(0, 16)) })}</p>` : ''}
           ${r.status === 'wrong_day' ? `<p>${s('event_day', { d: fmtDay(t.date) })}</p>` : ''}
           ${r.status === 'other_venue' && t.venue_name ? `<p><b>${s('ticket_for', { v: esc(L(t.venue_name)) })}</b></p>` : ''}

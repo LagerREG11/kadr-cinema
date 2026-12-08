@@ -427,9 +427,9 @@
     }
     const kidsBar = document.createElement('div');
     kidsBar.className = 'kids-bar';
-    kidsBar.innerHTML = `<button class="chip-btn${S.kids ? ' on' : ''}" id="kidsBtn" aria-pressed="${S.kids}">🧸 ${t('kids_mode')}</button>
+    kidsBar.innerHTML = `<button class="chip-btn${S.kids ? ' on' : ''}" id="kidsBtn" aria-pressed="${S.kids}">${t('kids_mode')}</button>
       <button class="chip-btn${S.sortFree ? ' on' : ''}" id="sortBtn" aria-pressed="${S.sortFree}">${t('sort_free')}</button>
-      <a class="chip-btn" href="#/gift">🎁 ${t('gift_title')}</a>`;
+      <a class="chip-btn" href="#/gift">${t('gift_title')}</a>`;
     body.append(kidsBar);
     $('#kidsBtn', kidsBar).addEventListener('click', () => { S.kids = !S.kids; store.set('kids', S.kids); updateChrome(); toast(S.kids ? t('kids_on') : t('kids_off')); pageHome(page); });
     $('#sortBtn', kidsBar).addEventListener('click', () => { S.sortFree = !S.sortFree; pageHome(page); });
@@ -608,7 +608,7 @@
             <svg viewBox="0 0 400 64" preserveAspectRatio="none">
               <defs><linearGradient id="scrFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e6ec" stop-opacity=".55"/><stop offset="1" stop-color="#e9e6ec" stop-opacity=".04"/></linearGradient></defs>
               <path d="M2 10 Q200 -8 398 10 L378 60 Q200 44 22 60 Z" fill="url(#scrFill)"/>
-              <path d="M2 10 Q200 -8 398 10" fill="none" stroke="#f4f2f5" stroke-opacity=".8" stroke-width="2.5"/>
+              <path d="M2 10 Q200 -8 398 10" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="2.5"/>
             </svg>
             <span>${t('screen')}</span>
           </div>
@@ -775,7 +775,7 @@
               const on = rr === r && ii === i;
               const sel = S.order.seats.some((s) => s.r === rr && s.i === ii);
               const x = 4 + ii * 3.6 + (ii >= 3 ? 1.6 : 0) + (ii >= 11 ? 1.6 : 0);
-              return `<rect x="${x.toFixed(1)}" y="${12 + rr * 4.6}" width="${on ? 2.6 : 1.8}" height="${on ? 2.6 : 1.8}" rx=".5" fill="${on || sel ? '#5fd38d' : '#3a383e'}"/>`;
+              return `<rect x="${x.toFixed(1)}" y="${12 + rr * 4.6}" width="${on ? 2.6 : 1.8}" height="${on ? 2.6 : 1.8}" rx=".5" fill="${on || sel ? '#ffffff' : '#333333'}"/>`;
             }).join('')).join('')}
           </svg>
         </div>
@@ -1042,7 +1042,7 @@
   // отметка «Билет использован»: QR действует один раз, после прохода он погашен
   function usedStamp(at) {
     const kk = S.lang === 'kk';
-    return `<div class="t-used-stamp" role="status">⛔ ${kk ? 'БИЛЕТ ҚОЛДАНЫЛДЫ' : 'БИЛЕТ ИСПОЛЬЗОВАН'}<small>${kk ? 'Кірген уақыты' : 'Проход'}: ${fmtDay(at.slice(0, 10))}, ${esc(at.slice(11, 16))} · ${kk ? 'QR-код енді жарамсыз' : 'QR-код больше не действует'}</small></div>`;
+    return `<div class="t-used-stamp" role="status">${kk ? 'БИЛЕТ ҚОЛДАНЫЛДЫ' : 'БИЛЕТ ИСПОЛЬЗОВАН'}<small>${kk ? 'Кірген уақыты' : 'Проход'}: ${fmtDay(at.slice(0, 10))}, ${esc(at.slice(11, 16))} · ${kk ? 'QR-код енді жарамсыз' : 'QR-код больше не действует'}</small></div>`;
   }
 
   function ticketHtml(b, big) {
@@ -1075,7 +1075,7 @@
       ${q.get('new') ? `<div class="success"><span class="check">✓</span><h1>${t('paid_ok')}</h1></div>` : `<a class="back" href="#/tickets">‹ ${t('my_tickets')}</a><h1>${t('your_ticket')}</h1>`}
       ${ticketHtml(b, true)}
       <div class="actions"><a class="btn btn-ghost-b" href="#/tickets">${t('my_tickets')}</a><a class="btn btn-white" href="#/cinema">${t('to_afisha')}</a></div>`;
-    if (window.QRCode) new QRCode($('#qr'), { text: `3DT:${b.code}:${b.show.id}`, width: 168, height: 168, colorDark: '#0b0a0c', colorLight: '#ffffff' });
+    if (window.QRCode) new QRCode($('#qr'), { text: `3DT:${b.code}:${b.show.id}`, width: 168, height: 168, colorDark: '#0a0a0a', colorLight: '#ffffff' });
   }
 
   // билет стадиона / театра в «Мои билеты»: заголовок, дата, места, код, QR
@@ -1085,13 +1085,13 @@
     const idDate = (id) => { const m = /(\d{4})(\d{2})(\d{2})/.exec(id) || []; return m[1] ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
     let ico, title, line, seats;
     if (kind === 'stadium') {
-      ico = '🏟️';
+      ico = TICKET_I;
       const stName = x.stadium ? L(x.stadium) : 'Қайсар Арена';
       title = x.match ? esc(window.evTitle ? window.evTitle(x.match) : `${x.match.home} — ${x.match.away}`) : esc(stName);
       line = `${fmtDay(x.match ? x.match.date : idDate(x.match_id))}${x.match ? ' · ' + x.match.time : ''} · ${esc(stName)}`;
       seats = x.seats.map((p) => `<li><span>${ST('sector')} ${esc(x.sector)} · ${ST('row')} ${p.split('-')[0]}, ${ST('seat')} ${p.split('-')[1]}</span></li>`).join('');
     } else {
-      ico = '🎭';
+      ico = TICKET_I;
       title = x.show ? esc(L(x.show.play.title)) : TH('title');
       line = `${fmtDay(x.show ? x.show.date : idDate(x.show_id))}${x.show ? ' · ' + x.show.time : ''} · ${esc(TH('title'))}`;
       seats = x.seats.map((p) => `<li><span>${TH('row')} ${p.split('-')[0]}, ${TH('seat')} ${p.split('-')[1]}</span></li>`).join('');
@@ -1100,7 +1100,7 @@
       ${x.checked_at ? usedStamp(x.checked_at) : ''}
       <div class="t-top"><span class="t-ico">${ico}</span><div><h3>${title}</h3><p class="muted">${line}</p></div></div>
       <ul class="t-seats">${seats}</ul>
-      ${x.gate && L(x.gate) ? `<p class="t-gate">🚪 ${esc(L(x.gate))}</p>` : ''}
+      ${x.gate && L(x.gate) ? `<p class="t-gate"><svg class="ico" viewBox="0 0 24 24"><path d="M6 21V4h10v17M3 21h18"/><circle cx="13" cy="12.5" r=".9"/></svg>${esc(L(x.gate))}</p>` : ''}
       <div class="t-foot"><div><small class="muted">${t('booking_code')}</small><b class="code">${esc(x.code)}</b></div><div class="t-sum"><small class="muted">${t('total')}</small><b>${money(x.total)}</b></div></div>
       <div class="t-qr small"><div data-qr="${kind === 'stadium' ? 'KAISAR' : 'BEKEZHANOV'}:${esc(x.code)}"></div>${(x.match || x.show) && !x.checked_at ? `<button type="button" class="btn btn-ghost-b btn-sm t-print" data-transfer="${esc(x.code)}">↗ ${t('transfer_btn')}</button>` : ''}<button type="button" class="btn btn-ghost-b btn-sm t-print" data-print>⬇ ${window.KADR ? window.KADR.t('download_pdf') : 'PDF'}</button></div>
     </div>`;
@@ -1126,7 +1126,7 @@
       ...theatre.map((x) => ({ up: upcomingVenue(x, x.show), html: venueTicketHtml('theatre', x) })),
     ];
     const block = (title, list) => (list.length ? `<h3 class="sec">${title}</h3><div class="tlist">${list.map((x) => x.html).join('')}</div>` : '');
-    const pushCard = ('PushManager' in window && 'serviceWorker' in navigator) ? `<div class="push-card" id="pushCard"><span>🔔 ${t('push_text')}</span><button class="btn btn-green btn-sm" id="pushOn">${t('push_on')}</button></div>` : '';
+    const pushCard = ('PushManager' in window && 'serviceWorker' in navigator) ? `<div class="push-card" id="pushCard"><span>${t('push_text')}</span><button class="btn btn-green btn-sm" id="pushOn">${t('push_on')}</button></div>` : '';
     page.innerHTML = `<h1>${t('my_tickets')}</h1>` + (items.length ? pushCard : '') + (items.length ? block(t('upcoming'), items.filter((x) => x.up)) + block(t('past_tickets'), items.filter((x) => !x.up))
       : `<div class="card center"><p>${t('no_tickets')}</p><a class="btn btn-green" href="#/">${t('to_afisha')}</a></div>`);
     if (window.QRCode) page.querySelectorAll('[data-qr]').forEach((el) => new QRCode(el, { text: el.dataset.qr, width: 120, height: 120 }));
@@ -1141,7 +1141,7 @@
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
-      if (sub && Notification.permission === 'granted') { card.innerHTML = `<span>🔔 ${t('push_already')}</span>`; return; }
+      if (sub && Notification.permission === 'granted') { card.innerHTML = `<span>${t('push_already')}</span>`; return; }
     } catch (e) { /* ignore */ }
     btn.addEventListener('click', async () => {
       try {
@@ -1151,7 +1151,7 @@
         const { key } = await api('/push/key');
         const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
         await api('/push/subscribe', { method: 'POST', body: sub.toJSON() });
-        card.innerHTML = `<span>🔔 ${t('push_already')}</span>`;
+        card.innerHTML = `<span>${t('push_already')}</span>`;
         toast(t('push_ok'));
       } catch (e) { toast(t('push_fail')); }
     });
@@ -1233,14 +1233,14 @@
         <p class="muted small">${t('member_since', { d: fmtDay(u.created_at.slice(0, 10)) })}</p>
         ${u.role ? `<p class="role-badge">${{ owner: R('Басшы', 'Руководитель'), admin: R('Алаң админі', 'Админ площадки'), controller: R('Бақылаушы', 'Контролёр') }[u.role]}${u.role !== 'owner' && u.venue_name ? ' · ' + esc(L(u.venue_name)) : ''}</p>` : ''}
         ${u.is_admin || u.is_venue_admin ? `<a class="btn btn-green btn-block" href="#/admin">${t('admin_panel')}</a>` : ''}
-        ${u.is_staff ? `<a class="btn btn-white btn-block" href="#/check">🎫 ${R('Кіреберісті бақылау', 'Контроль на входе')}</a>` : ''}
+        ${u.is_staff ? `<a class="btn btn-white btn-block" href="#/check">${R('Кіреберісті бақылау', 'Контроль на входе')}</a>` : ''}
         <a class="btn btn-white btn-block" href="#/tickets">${t('my_tickets')}</a>
         <button class="btn btn-ghost-b btn-block" id="logoutBtn">${t('logout')}</button>
       </div>
       <section class="card list-card bonus-card" id="bonusCard"><div class="skeleton small"></div></section>
       ${listBlock('favorites', t('favorites'), t('no_favorites'))}
       ${listBlock('reminders', t('reminders'), t('no_reminders'))}
-      <details class="card pw-card"><summary>🔒 ${R('Құпиясөзді өзгерту', 'Сменить пароль')}</summary>
+      <details class="card pw-card"><summary>${R('Құпиясөзді өзгерту', 'Сменить пароль')}</summary>
         <form id="pwForm" class="aform" novalidate>
           <label class="field"><span>${R('Қазіргі құпиясөз', 'Текущий пароль')}</span><input name="old" type="password" autocomplete="current-password" required></label>
           <label class="field"><span>${R('Жаңа құпиясөз (кемінде 8 таңба, әріп және сан)', 'Новый пароль (минимум 8 символов, буквы и цифры)')}</span><input name="new" type="password" autocomplete="new-password" required></label>
@@ -1314,7 +1314,8 @@
   }
 
   // ---------- KADR-бонусы и значки ----------
-  const BADGE_ICON = { first: '🎟️', premiere: '🌟', night: '🌙', family: '👨‍👩‍👧', vip: '💺', five: '🎬', ten: '🏆', critic: '✍️' };
+  const TICKET_I = '<svg class="ico" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V5H3z"/><path d="M14 5v11" stroke-dasharray="2 2"/></svg>';
+  const BADGE_ICON = {}; // значки — одной звёздочкой, без эмодзи
   async function loadBonusCard() {
     const box = $('#bonusCard');
     if (!box) return;
@@ -1323,7 +1324,7 @@
     if (!document.body.contains(box)) return;
     box.innerHTML = `
       <div class="bc-top"><div><span class="small muted">${t('bonus_title')}</span><b class="bc-bal">${d.balance} <small>${t('bonus_word')}</small></b></div>
-        <a class="btn btn-ghost-b btn-sm" href="#/gift">🎁 ${t('gift_title')}</a></div>
+        <a class="btn btn-ghost-b btn-sm" href="#/gift">${t('gift_title')}</a></div>
       <p class="small muted">${t('bonus_rules', { e: d.earn_percent, m: d.max_share })}</p>
       <h3>${t('badges')}</h3>
       <div class="badges">${d.all_badges.map((b) => `<div class="badge-i${d.badges.includes(b) ? ' got' : ''}" title="${esc(t('bd_' + b + '_d'))}">
@@ -1344,13 +1345,13 @@
   function pageGift(page) {
     page.className = 'narrow';
     if (!S.user) {
-      page.innerHTML = `<h1>🎁 ${t('gift_title')}</h1><div class="card center"><p>${t('gift_login')}</p><a class="btn btn-green" href="#/login?next=gift">${t('login')}</a></div>`;
+      page.innerHTML = `<h1>${t('gift_title')}</h1><div class="card center"><p>${t('gift_login')}</p><a class="btn btn-green" href="#/login?next=gift">${t('login')}</a></div>`;
       return;
     }
     let amount = 5000;
     page.innerHTML = `
       <a class="back" href="#/profile">‹ ${t('back')}</a>
-      <h1>🎁 ${t('gift_title')}</h1>
+      <h1>${t('gift_title')}</h1>
       <p class="muted">${t('gift_intro')}</p>
       <form class="card gift-form" novalidate>
         <div class="amts">${[3000, 5000, 10000, 20000].map((a) => `<button type="button" class="chip-btn${a === amount ? ' on' : ''}" data-amt="${a}">${money(a)}</button>`).join('')}</div>
@@ -1506,7 +1507,7 @@
     const c = chip();
     if (!c || standalone() || store.get('installHidden', false)) return;
     if (!installEvt && !isIOS) return;
-    c.innerHTML = `<span>📲 ${t('install_app')}</span><i data-x aria-label="${t('close')}">×</i>`;
+    c.innerHTML = `<span>${t('install_app')}</span><i data-x aria-label="${t('close')}">×</i>`;
     c.hidden = false;
   };
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; showChip(); });
@@ -1521,7 +1522,7 @@
       installEvt = null; c.hidden = true;
       if (r && r.outcome === 'accepted') toast(t('installed'));
     } else if (isIOS) {
-      openModal(`<h2>📲 ${t('install_app')}</h2><p>${t('install_ios')}</p>`);
+      openModal(`<h2>${t('install_app')}</h2><p>${t('install_ios')}</p>`);
     }
   });
   const netState = () => {
